@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBMS Complete Course — Ayen Geoffrey Alexander</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1a1a2e;
+  --accent: #e94560;
+  --gold: #f5a623;
+  --teal: #0f3460;
+  --light: #f7f5f2;
+  --border: #e0ddd8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--primary);
+  min-height: 100vh;
+  color: #fff;
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 60%, #16213e 100%);
+  padding: 80px 40px 60px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(ellipse at 10% 30%, rgba(233,69,96,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 70%, rgba(245,166,35,0.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 0%, rgba(15,52,96,0.8) 0%, transparent 60%);
+  z-index: 0;
+}
+.hero-content { position: relative; z-index: 1; max-width: 800px; margin: 0 auto; }
+.hero-badge {
+  display: inline-block;
+  border: 1px solid rgba(245,166,35,0.4);
+  color: var(--gold);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 7px 20px;
+  border-radius: 2px;
+  margin-bottom: 28px;
+}
+.hero h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 3.8em;
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #fff 40%, rgba(245,166,35,0.8) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 1.2em;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 40px;
+  font-weight: 300;
+  line-height: 1.6;
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2em;
+  font-weight: 700;
+  color: var(--gold);
+  display: block;
+}
+.stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.author-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 16px 28px;
+  border-radius: 6px;
+  backdrop-filter: blur(10px);
+}
+.author-av {
+  width: 50px; height: 50px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700;
+  flex-shrink: 0;
+}
+.author-name { font-weight: 600; font-size: 15px; }
+.author-meta { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+/* SVG DIAGRAM SHOWCASE */
+.db-visual {
+  background: rgba(255,255,255,0.03);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 40px;
+  text-align: center;
+  overflow-x: auto;
+}
+
+/* COURSE GRID */
+.course-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 60px 32px;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2em;
+  font-weight: 700;
+  color: #fff;
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.module-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 28px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.module-card:hover::before { transform: scaleX(1); }
+.module-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.16);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+.module-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--card-accent, var(--gold));
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.module-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2em;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+}
+.module-desc {
+  font-size: 13.5px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.6;
+  flex: 1;
+}
+.module-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.topic-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.module-arrow {
+  margin-top: 8px;
+  font-size: 18px;
+  color: var(--card-accent, var(--accent));
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  transform: translateX(-4px);
+}
+.module-card:hover .module-arrow { opacity: 1; transform: translateX(0); }
+
+/* FOOTER */
+.page-footer {
+  background: #0a0a14;
+  text-align: center;
+  padding: 32px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.page-footer strong { color: var(--gold); }
+
+@media(max-width:600px){
+  .hero h1 { font-size: 2.4em; }
+  .hero { padding: 50px 20px 40px; }
+  .hero-stats { gap: 24px; }
+  .course-section { padding: 40px 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Complete Academic Course · 2026 Edition</div>
+    <h1>Database Management Systems</h1>
+    <p class="hero-sub">A rigorous, research-backed, and deeply practical course covering everything from foundational theory to advanced SQL mastery — designed to build experts, not just graduates.</p>
+    
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">12</span><span class="stat-label">Chapters</span></div>
+      <div class="stat"><span class="stat-num">80+</span><span class="stat-label">SQL Exercises</span></div>
+      <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Diagrams</span></div>
+      <div class="stat"><span class="stat-num">200+</span><span class="stat-label">Q&A Pairs</span></div>
+    </div>
+
+    <div class="author-card">
+      <div class="author-av">A</div>
+      <div>
+        <div class="author-name">Ayen Geoffrey Alexander</div>
+        <div class="author-meta">📧 ayengeoffreyalexander5@gmail.com · 📱 +256767765070 · 📍 Uganda</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SVG Architecture Preview -->
+<div class="db-visual">
+  <svg viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg" style="max-width:860px;width:100%">
+    <defs>
+      <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#e94560"/>
+        <stop offset="100%" stop-color="#f5a623"/>
+      </linearGradient>
+    </defs>
+    <!-- Timeline bar -->
+    <line x1="60" y1="100" x2="840" y2="100" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+    <!-- Nodes -->
+    <g>
+      <!-- Node 1 -->
+      <circle cx="100" cy="100" r="28" fill="#1a1a2e" stroke="#e94560" stroke-width="2"/>
+      <text x="100" y="105" text-anchor="middle" fill="#e94560" font-family="JetBrains Mono" font-size="11" font-weight="600">DB</text>
+      <text x="100" y="148" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Intro</text>
+      <!-- Arrow -->
+      <line x1="128" y1="100" x2="168" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="196" cy="100" r="28" fill="#1a1a2e" stroke="#f5a623" stroke-width="2"/>
+      <text x="196" y="97" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono" font-size="9" font-weight="600">ENV</text>
+      <text x="196" y="109" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono" font-size="8">&amp;ARCH</text>
+      <text x="196" y="148" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 2-3</text>
+      <line x1="224" y1="100" x2="264" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="292" cy="100" r="28" fill="#1a1a2e" stroke="#64ffda" stroke-width="2"/>
+      <text x="292" y="97" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono" font-size="9" font-weight="600">FUNC</text>
+      <text x="292" y="109" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono" font-size="8">CLIENT</text>
+      <text x="292" y="148" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 4-5</text>
+      <line x1="320" y1="100" x2="360" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="388" cy="100" r="28" fill="#1a1a2e" stroke="#c792ea" stroke-width="2"/>
+      <text x="388" y="97" text-anchor="middle" fill="#c792ea" font-family="JetBrains Mono" font-size="9" font-weight="600">REL</text>
+      <text x="388" y="109" text-anchor="middle" fill="#c792ea" font-family="JetBrains Mono" font-size="8">MODEL</text>
+      <text x="388" y="148" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 6</text>
+      <line x1="416" y1="100" x2="456" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="484" cy="100" r="28" fill="#1a1a2e" stroke="#89ddff" stroke-width="2"/>
+      <text x="484" y="97" text-anchor="middle" fill="#89ddff" font-family="JetBrains Mono" font-size="9" font-weight="600">RA</text>
+      <text x="484" y="109" text-anchor="middle" fill="#89ddff" font-family="JetBrains Mono" font-size="8">&amp; RC</text>
+      <text x="484" y="148" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 7-8</text>
+      <line x1="512" y1="100" x2="552" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="580" cy="100" r="32" fill="#e94560" stroke="#e94560" stroke-width="2"/>
+      <text x="580" y="97" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="10" font-weight="700">SQL</text>
+      <text x="580" y="110" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-family="JetBrains Mono" font-size="8">MASTER</text>
+      <text x="580" y="153" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 9</text>
+      <line x1="612" y1="100" x2="652" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="680" cy="100" r="28" fill="#1a1a2e" stroke="#addb67" stroke-width="2"/>
+      <text x="680" y="97" text-anchor="middle" fill="#addb67" font-family="JetBrains Mono" font-size="9" font-weight="600">NORM</text>
+      <text x="680" y="109" text-anchor="middle" fill="#addb67" font-family="JetBrains Mono" font-size="8">1NF-BCNF</text>
+      <text x="680" y="148" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 10</text>
+      <line x1="708" y1="100" x2="748" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="776" cy="100" r="28" fill="#1a1a2e" stroke="#ff8b50" stroke-width="2"/>
+      <text x="776" y="97" text-anchor="middle" fill="#ff8b50" font-family="JetBrains Mono" font-size="9" font-weight="600">ACID</text>
+      <text x="776" y="109" text-anchor="middle" fill="#ff8b50" font-family="JetBrains Mono" font-size="8">&amp; TM</text>
+      <text x="776" y="148" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 11</text>
+      <line x1="804" y1="100" x2="832" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+    </g>
+    <g>
+      <circle cx="852" cy="100" r="20" fill="#f5a623" stroke="#f5a623" stroke-width="2"/>
+      <text x="852" y="105" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="9" font-weight="700">PRJ</text>
+      <text x="852" y="140" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-family="JetBrains Mono" font-size="9">Ch 12</text>
+    </g>
+    <!-- Label -->
+    <text x="450" y="185" text-anchor="middle" fill="rgba(255,255,255,0.25)" font-family="JetBrains Mono" font-size="10" letter-spacing="2">COURSE LEARNING PATHWAY</text>
+  </svg>
+</div>
+
+<div class="course-section">
+  <div class="section-header">
+    <div class="section-title">Course Chapters</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="modules-grid">
+
+    <a href="01_Introduction/index.html" class="module-card" style="--card-accent:#e94560">
+      <div class="module-num">Chapter 01</div>
+      <div class="module-title">Introduction to Database Management Systems</div>
+      <div class="module-desc">What databases are, why they exist, the history from flat files to modern RDBMS, types of DBMS, and database users.</div>
+      <div class="module-topics">
+        <span class="topic-tag">Definition</span>
+        <span class="topic-tag">DBMS vs File System</span>
+        <span class="topic-tag">Types</span>
+        <span class="topic-tag">Users</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="02_Database_Environment/index.html" class="module-card" style="--card-accent:#f5a623">
+      <div class="module-num">Chapter 02</div>
+      <div class="module-title">Database Environment & Need for DBMS</div>
+      <div class="module-desc">Deep dive into file-based system failures, data redundancy, inconsistency, isolation, and how DBMS solves every one of them.</div>
+      <div class="module-topics">
+        <span class="topic-tag">Redundancy</span>
+        <span class="topic-tag">Inconsistency</span>
+        <span class="topic-tag">Concurrency</span>
+        <span class="topic-tag">Security</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="03_DBMS_Architecture/index.html" class="module-card" style="--card-accent:#64ffda">
+      <div class="module-num">Chapter 03</div>
+      <div class="module-title">DBMS Architecture & ANSI-SPARC Model</div>
+      <div class="module-desc">The three-schema architecture (External, Conceptual, Internal), data independence, and the key components of a DBMS engine.</div>
+      <div class="module-topics">
+        <span class="topic-tag">Three-Schema</span>
+        <span class="topic-tag">ANSI-SPARC</span>
+        <span class="topic-tag">Data Independence</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="04_Functions_of_DBMS/index.html" class="module-card" style="--card-accent:#c792ea">
+      <div class="module-num">Chapter 04</div>
+      <div class="module-title">Functions of a DBMS</div>
+      <div class="module-desc">The seven critical functions every DBMS must perform — from data storage to integrity enforcement, concurrency, and recovery.</div>
+      <div class="module-topics">
+        <span class="topic-tag">Storage</span>
+        <span class="topic-tag">Retrieval</span>
+        <span class="topic-tag">Integrity</span>
+        <span class="topic-tag">Recovery</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="05_Client_Server_Architecture/index.html" class="module-card" style="--card-accent:#89ddff">
+      <div class="module-num">Chapter 05</div>
+      <div class="module-title">Client-Server Architecture</div>
+      <div class="module-desc">Two-tier vs three-tier architectures, how database clients communicate with servers, middleware, and cloud database patterns.</div>
+      <div class="module-topics">
+        <span class="topic-tag">Two-Tier</span>
+        <span class="topic-tag">Three-Tier</span>
+        <span class="topic-tag">Middleware</span>
+        <span class="topic-tag">Cloud DB</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="06_Relational_Database/index.html" class="module-card" style="--card-accent:#addb67">
+      <div class="module-num">Chapter 06</div>
+      <div class="module-title">The Relational Database Model</div>
+      <div class="module-desc">Codd's 12 rules, relations, attributes, domains, keys (primary, foreign, candidate, super), referential integrity, and E-R modeling.</div>
+      <div class="module-topics">
+        <span class="topic-tag">Codd's Rules</span>
+        <span class="topic-tag">Keys</span>
+        <span class="topic-tag">E-R Diagrams</span>
+        <span class="topic-tag">Constraints</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="07_Relational_Algebra/index.html" class="module-card" style="--card-accent:#ff8b50">
+      <div class="module-num">Chapter 07</div>
+      <div class="module-title">Relational Algebra</div>
+      <div class="module-desc">The formal query language beneath SQL. Selection, Projection, Union, Difference, Cartesian Product, Join, Division — with worked examples.</div>
+      <div class="module-topics">
+        <span class="topic-tag">σ Selection</span>
+        <span class="topic-tag">π Projection</span>
+        <span class="topic-tag">⋈ Join</span>
+        <span class="topic-tag">Set Ops</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="08_Relational_Calculus/index.html" class="module-card" style="--card-accent:#e94560">
+      <div class="module-num">Chapter 08</div>
+      <div class="module-title">Relational Calculus</div>
+      <div class="module-desc">Tuple Relational Calculus (TRC) and Domain Relational Calculus (DRC). Declarative query theory and the connection to SQL.</div>
+      <div class="module-topics">
+        <span class="topic-tag">TRC</span>
+        <span class="topic-tag">DRC</span>
+        <span class="topic-tag">Safe Expressions</span>
+        <span class="topic-tag">QBE</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="09_SQL_Fundamentals/index.html" class="module-card" style="--card-accent:#f5a623">
+      <div class="module-num">Chapter 09 ★</div>
+      <div class="module-title">SQL Fundamentals — Complete Mastery</div>
+      <div class="module-desc">DDL, DML, DCL, TCL. SELECT with all clauses, JOINs, subqueries, aggregate functions, views, indexes, stored procedures, and 50+ practice problems.</div>
+      <div class="module-topics">
+        <span class="topic-tag">DDL/DML</span>
+        <span class="topic-tag">JOINs</span>
+        <span class="topic-tag">Subqueries</span>
+        <span class="topic-tag">50+ Problems</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="10_Normalization/index.html" class="module-card" style="--card-accent:#64ffda">
+      <div class="module-num">Chapter 10</div>
+      <div class="module-title">Normalization — From 1NF to BCNF</div>
+      <div class="module-desc">Functional dependencies, 1NF, 2NF, 3NF, BCNF, 4NF. Step-by-step normalization examples using a real university database.</div>
+      <div class="module-topics">
+        <span class="topic-tag">FDs</span>
+        <span class="topic-tag">1NF→BCNF</span>
+        <span class="topic-tag">Decomposition</span>
+        <span class="topic-tag">Anomalies</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="11_TM_ACID/index.html" class="module-card" style="--card-accent:#c792ea">
+      <div class="module-num">Chapter 11</div>
+      <div class="module-title">Transaction Management & ACID Properties</div>
+      <div class="module-desc">What transactions are, ACID properties in depth, concurrency control (locking, MVCC), deadlocks, crash recovery, and the Write-Ahead Log.</div>
+      <div class="module-topics">
+        <span class="topic-tag">ACID</span>
+        <span class="topic-tag">Locking</span>
+        <span class="topic-tag">Deadlock</span>
+        <span class="topic-tag">WAL/Recovery</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+    <a href="12_Course_Project/index.html" class="module-card" style="--card-accent:#f5a623">
+      <div class="module-num">Chapter 12</div>
+      <div class="module-title">Capstone Course Project</div>
+      <div class="module-desc">Design and implement a complete Hospital Management System from scratch — E-R diagram, schema, normalized tables, SQL queries, and full documentation.</div>
+      <div class="module-topics">
+        <span class="topic-tag">E-R Design</span>
+        <span class="topic-tag">Schema</span>
+        <span class="topic-tag">Full SQL</span>
+        <span class="topic-tag">Docs</span>
+      </div>
+      <div class="module-arrow">→</div>
+    </a>
+
+  </div>
+</div>
+
+<div class="page-footer">
+  <strong>Ayen Geoffrey Alexander</strong> · Database Management Systems — Complete Course 2026<br>
+  ayengeoffreyalexander5@gmail.com · +256767765070 · Uganda<br><br>
+  © 2026 All Rights Reserved
+</div>
+
+</body>
+</html>

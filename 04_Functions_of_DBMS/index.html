@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 4: Functions of a DBMS | Ayen Geoffrey Alexander</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--gold:#f5a623;--teal:#0f3460;--light:#f7f5f2;--border:#e0ddd8;--code-bg:#0d1117;--success:#1a7a4a;--warning:#b45309;--info:#1e40af;--shadow:0 4px 24px rgba(26,26,46,.08);--shadow-lg:0 12px 48px rgba(26,26,46,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Serif 4',Georgia,serif;line-height:1.85;color:var(--primary);background:var(--light);font-size:17px}
+.page-wrapper{max-width:1000px;margin:0 auto;background:#fff;box-shadow:var(--shadow-lg);min-height:100vh}
+header{background:var(--primary);color:#fff;position:relative;overflow:hidden}
+.header-bg{position:absolute;inset:0;background-image:radial-gradient(ellipse at 15% 50%,rgba(233,69,96,.2) 0%,transparent 55%),radial-gradient(ellipse at 85% 20%,rgba(245,166,35,.12) 0%,transparent 45%)}
+.header-inner{position:relative;z-index:2;padding:60px 50px 50px}
+.chapter-badge{display:inline-block;background:var(--accent);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:20px}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:2.5em;font-weight:900;line-height:1.2;margin-bottom:10px}
+.header-sub{color:rgba(255,255,255,.7);font-size:1.05em;font-weight:300;margin-bottom:24px}
+.author-strip{display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.author-av{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-shrink:0}
+.author-name{font-weight:600;color:#fff;font-size:14px}.author-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.breadcrumb{background:var(--teal);padding:12px 50px;display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.breadcrumb a{color:rgba(255,255,255,.8);text-decoration:none}.breadcrumb a:hover{color:var(--gold)}.breadcrumb span{color:var(--gold)}
+.content{padding:50px}
+.objectives{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:8px;padding:32px 36px;margin-bottom:48px}
+.objectives h2{font-family:'Playfair Display',serif;font-size:1em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;border:none;padding:0}
+.objectives ul{list-style:none;padding:0;margin:0}
+.objectives li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.08)}
+.objectives li:last-child{border-bottom:none}
+.objectives li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:700}
+h2{font-family:'Playfair Display',serif;font-size:1.8em;font-weight:700;color:var(--primary);margin:52px 0 20px;padding-bottom:12px;border-bottom:3px solid var(--accent)}
+h3{font-family:'Playfair Display',serif;font-size:1.25em;color:var(--teal);margin:36px 0 14px;font-weight:700}
+p{margin-bottom:18px;color:#2a2a3e}
+.callout{border-radius:6px;padding:22px 26px;margin:28px 0;border-left:5px solid}
+.callout-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.callout.definition{background:#eef3ff;border-color:var(--info)}.callout.definition .callout-title{color:var(--info)}
+.callout.example{background:#f0faf4;border-color:var(--success)}.callout.example .callout-title{color:var(--success)}
+.callout.warning{background:#fffbeb;border-color:var(--warning)}.callout.warning .callout-title{color:var(--warning)}
+.callout.insight{background:#fff0f3;border-color:var(--accent)}.callout.insight .callout-title{color:var(--accent)}
+.table-wrap{overflow-x:auto;margin:28px 0;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{background:var(--primary);color:#fff;padding:14px 18px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+tbody td{padding:13px 18px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#f7f5f2}tbody tr:hover{background:#eef3ff}
+.function-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin:32px 0}
+.function-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:28px;border-top:4px solid;transition:box-shadow .2s}
+.function-card:hover{box-shadow:var(--shadow)}
+.function-icon{font-size:2.2em;margin-bottom:14px}
+.function-card h3{font-size:1.05em;color:var(--primary);margin:0 0 10px;font-family:'Source Serif 4',serif}
+.function-card p{font-size:14px;color:#555;margin:0;line-height:1.6}
+.qa-item{margin-bottom:28px}
+.question-box{background:var(--primary);color:#fff;border-radius:8px 8px 0 0;padding:22px 28px;position:relative}
+.question-number{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.question-text{color:#fff;font-size:1.02em;line-height:1.6}
+.difficulty{position:absolute;right:22px;top:22px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase}
+.diff-easy{background:rgba(26,122,74,.35);color:#4ade80}.diff-medium{background:rgba(180,83,9,.35);color:#fb923c}.diff-hard{background:rgba(233,69,96,.35);color:#f87171}
+.answer-box{background:#f0faf4;border:1px solid #bbf7d0;border-top:none;border-radius:0 0 8px 8px;padding:28px}
+.answer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--success);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;font-weight:600}
+.answer-box p{margin-bottom:12px;font-size:15.5px}
+.answer-box ul,.answer-box ol{margin:12px 0 12px 24px}.answer-box li{margin-bottom:8px;font-size:15px}
+.summary-box{background:linear-gradient(135deg,#f7f5f2,#eef3ff);border:1px solid #d0d8f0;border-radius:8px;padding:32px;margin:40px 0}
+.summary-box h3{color:var(--primary);margin-top:0;font-family:'Playfair Display',serif}
+.summary-box ul{padding-left:20px}.summary-box li{margin-bottom:10px;font-size:15.5px}
+.bottom-nav{background:var(--primary);padding:24px 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.bottom-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid rgba(255,255,255,.15);transition:background .2s}
+.bottom-nav a:hover{background:var(--accent)}.bottom-nav .home-btn{background:var(--accent);border-color:var(--accent)}
+footer{background:#0d0d1a;color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:13px;font-family:'JetBrains Mono',monospace}
+footer strong{color:var(--gold)}
+ul,ol{padding-left:24px;margin-bottom:18px}li{margin-bottom:8px}strong{color:var(--primary);font-weight:600}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="chapter-badge">Chapter 04</div>
+    <h1>Functions of a DBMS</h1>
+    <p class="header-sub">The seven critical responsibilities every database management system must fulfil — from raw storage to intelligent recovery.</p>
+    <div class="author-strip">
+      <div class="author-av">A</div>
+      <div><div class="author-name">Ayen Geoffrey Alexander</div><div class="author-meta">ayengeoffreyalexander5@gmail.com · +256767765070</div></div>
+    </div>
+  </div>
+</header>
+<div class="breadcrumb">
+  <a href="../index.html">🏠 Home</a> › <span>Chapter 4: Functions of a DBMS</span>
+</div>
+
+<div class="content">
+  <div class="objectives">
+    <h2>🎯 Learning Objectives</h2>
+    <ul>
+      <li>Enumerate and explain the core functions every DBMS must perform</li>
+      <li>Understand data storage management at the physical and logical level</li>
+      <li>Explain how a DBMS enforces data integrity and access control</li>
+      <li>Describe transaction management and concurrency control mechanisms</li>
+      <li>Understand backup, recovery, and the role of the data dictionary</li>
+      <li>Apply this knowledge to evaluate DBMS products and design decisions</li>
+    </ul>
+  </div>
+
+  <h2>4.1 Overview: What Must a DBMS Do?</h2>
+  <p>A DBMS is more than a storage cabinet. It is a sophisticated software layer that mediates every interaction between users and data. According to C.J. Date and E.F. Codd, a fully functional DBMS must perform seven fundamental functions — and failure in any one of them compromises the entire system.</p>
+
+  <div class="callout definition">
+    <div class="callout-title">📖 Core Principle</div>
+    Every DBMS function exists to solve a specific failure mode of the file-based systems that preceded it. When you understand <em>what went wrong before</em>, each DBMS function becomes obvious and inevitable.
+  </div>
+
+  <!-- SVG: 7 Functions Wheel -->
+  <div style="text-align:center;margin:36px 0;background:#f9f8f6;border:1px solid var(--border);border-radius:8px;padding:32px">
+    <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;width:100%">
+      <defs>
+        <linearGradient id="cgrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1a1a2e"/><stop offset="100%" stop-color="#0f3460"/>
+        </linearGradient>
+      </defs>
+      <!-- Center hub -->
+      <circle cx="300" cy="210" r="68" fill="url(#cgrad)" stroke="none"/>
+      <text x="300" y="204" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="14" font-weight="700">DBMS</text>
+      <text x="300" y="222" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-family="JetBrains Mono,monospace" font-size="10">FUNCTIONS</text>
+      <!-- Spokes & Nodes -->
+      <!-- 1: Storage -->
+      <line x1="300" y1="142" x2="300" y2="72" stroke="#e94560" stroke-width="2" stroke-dasharray="4,3"/>
+      <circle cx="300" cy="52" r="32" fill="#e94560"/>
+      <text x="300" y="48" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">DATA</text>
+      <text x="300" y="61" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">STORAGE</text>
+      <!-- 2: Retrieval -->
+      <line x1="362" y1="162" x2="418" y2="100" stroke="#f5a623" stroke-width="2" stroke-dasharray="4,3"/>
+      <circle cx="438" cy="80" r="32" fill="#f5a623"/>
+      <text x="438" y="76" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">DATA</text>
+      <text x="438" y="89" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">RETRIEVAL</text>
+      <!-- 3: Integrity -->
+      <line x1="368" y1="210" x2="430" y2="210" stroke="#64ffda" stroke-width="2" stroke-dasharray="4,3"/>
+      <circle cx="468" cy="210" r="32" fill="#0f3460" stroke="#64ffda" stroke-width="2"/>
+      <text x="468" y="206" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">DATA</text>
+      <text x="468" y="219" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">INTEGRITY</text>
+      <!-- 4: Security -->
+      <line x1="362" y1="258" x2="418" y2="320" stroke="#addb67" stroke-width="2" stroke-dasharray="4,3"/>
+      <circle cx="438" cy="340" r="32" fill="#1a7a4a"/>
+      <text x="438" y="336" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">SECURITY</text>
+      <text x="438" y="349" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">&amp; ACCESS</text>
+      <!-- 5: Concurrency -->
+      <line x1="300" y1="278" x2="300" y2="348" stroke="#c792ea" stroke-width="2" stroke-dasharray="4,3"/>
+      <circle cx="300" cy="368" r="32" fill="#5c21a0"/>
+      <text x="300" y="364" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">CONCUR-</text>
+      <text x="300" y="377" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">RENCY</text>
+      <!-- 6: Backup -->
+      <line x1="238" y1="258" x2="182" y2="320" stroke="#ff8b50" stroke-width="2" stroke-dasharray="4,3"/>
+      <circle cx="162" cy="340" r="32" fill="#b45309"/>
+      <text x="162" y="336" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">BACKUP</text>
+      <text x="162" y="349" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">&amp; RECOVERY</text>
+      <!-- 7: Catalog -->
+      <line x1="232" y1="162" x2="182" y2="100" stroke="#89ddff" stroke-width="2" stroke-dasharray="4,3"/>
+      <circle cx="162" cy="80" r="32" fill="#1e40af"/>
+      <text x="162" y="76" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">DATA</text>
+      <text x="162" y="89" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">CATALOG</text>
+    </svg>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;margin-top:12px;text-transform:uppercase;letter-spacing:1px">Figure 4.1 — The Seven Core Functions of a DBMS</p>
+  </div>
+
+  <div class="function-grid">
+    <div class="function-card" style="border-top-color:#e94560">
+      <div class="function-icon">💾</div>
+      <h3>1. Data Storage Management</h3>
+      <p>Manages how data is physically stored on disk — file organisation, page management, buffer pools, and efficient allocation.</p>
+    </div>
+    <div class="function-card" style="border-top-color:#f5a623">
+      <div class="function-icon">🔍</div>
+      <h3>2. Data Retrieval &amp; Manipulation</h3>
+      <p>Provides a query language (SQL) and query optimiser to retrieve and manipulate data efficiently regardless of physical storage.</p>
+    </div>
+    <div class="function-card" style="border-top-color:#64ffda">
+      <div class="function-icon">🛡️</div>
+      <h3>3. Data Integrity Enforcement</h3>
+      <p>Enforces constraints (PK, FK, CHECK, UNIQUE, NOT NULL) to guarantee data accuracy and consistency at all times.</p>
+    </div>
+    <div class="function-card" style="border-top-color:#addb67">
+      <div class="function-icon">🔐</div>
+      <h3>4. Security &amp; Access Control</h3>
+      <p>Authenticates users and authorises access via GRANT/REVOKE, ensuring sensitive data is protected at a granular level.</p>
+    </div>
+    <div class="function-card" style="border-top-color:#c792ea">
+      <div class="function-icon">⚡</div>
+      <h3>5. Concurrency Control</h3>
+      <p>Allows multiple users to access the database simultaneously while preventing conflicts through locking and scheduling.</p>
+    </div>
+    <div class="function-card" style="border-top-color:#ff8b50">
+      <div class="function-icon">♻️</div>
+      <h3>6. Backup &amp; Recovery</h3>
+      <p>Automatically backs up data and restores consistent state after hardware failure, software crashes, or human error.</p>
+    </div>
+    <div class="function-card" style="border-top-color:#89ddff">
+      <div class="function-icon">📖</div>
+      <h3>7. Data Dictionary (Catalog)</h3>
+      <p>Maintains metadata — schema definitions, constraints, user permissions, statistics — used by the DBMS engine itself.</p>
+    </div>
+  </div>
+
+  <!-- FUNCTION 1 -->
+  <h2>4.2 Function 1: Data Storage Management</h2>
+  <p>At the lowest level, a DBMS must efficiently store data on persistent media (disk, SSD). This involves several sub-systems working together.</p>
+
+  <h3>4.2.1 Storage Hierarchy</h3>
+  <div class="callout example">
+    <div class="callout-title">📊 Storage Levels (Fastest → Slowest)</div>
+    <strong>CPU Registers</strong> → <strong>L1/L2 Cache</strong> → <strong>RAM (Buffer Pool)</strong> → <strong>SSD/NVMe</strong> → <strong>HDD</strong> → <strong>Tape Backup</strong><br><br>
+    The DBMS buffer manager keeps frequently accessed pages in RAM, reducing expensive disk I/O. This is called the <em>buffer pool</em>.
+  </div>
+
+  <h3>4.2.2 Page-Based Storage</h3>
+  <p>Data is stored in fixed-size units called <strong>pages</strong> (typically 4KB, 8KB, or 16KB). A table consists of many pages. The DBMS manages which pages are in memory and which are on disk.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Concept</th><th>Description</th><th>Typical Size</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Page</strong></td><td>Smallest unit of I/O between disk and memory</td><td>4KB – 16KB</td></tr>
+      <tr><td><strong>Block</strong></td><td>OS-level unit on disk (usually = page)</td><td>4KB – 8KB</td></tr>
+      <tr><td><strong>Extent</strong></td><td>Group of contiguous pages allocated together</td><td>64KB – 1MB</td></tr>
+      <tr><td><strong>Segment</strong></td><td>Logical storage unit for a table or index</td><td>Varies</td></tr>
+      <tr><td><strong>Tablespace</strong></td><td>Container grouping related segments</td><td>Varies</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>4.2.3 File Organisation Methods</h3>
+  <ul>
+    <li><strong>Heap Files:</strong> Records stored in no particular order. Fast inserts, slow searches.</li>
+    <li><strong>Sequential Files:</strong> Records stored in sorted order. Fast range queries, slow inserts.</li>
+    <li><strong>Hash Files:</strong> Records stored based on a hash function. Fast equality lookups.</li>
+    <li><strong>B+ Tree Files:</strong> Records in a balanced tree. Fast range queries AND point lookups. Used by most indexes.</li>
+    <li><strong>Clustered Files:</strong> Related records from multiple tables stored near each other physically.</li>
+  </ul>
+
+  <!-- FUNCTION 2 -->
+  <h2>4.3 Function 2: Data Retrieval and Manipulation</h2>
+  <p>The DBMS must provide a way for users and applications to express what data they want — without knowing how it is physically stored. This is achieved through a <strong>query language</strong> (SQL) and an intelligent <strong>query optimiser</strong>.</p>
+
+  <h3>4.3.1 Query Processing Pipeline</h3>
+
+  <!-- SVG: Query Pipeline -->
+  <div style="background:#f9f8f6;border:1px solid var(--border);border-radius:8px;padding:28px;margin:28px 0;overflow-x:auto">
+    <svg viewBox="0 0 700 100" xmlns="http://www.w3.org/2000/svg" style="min-width:500px;width:100%">
+      <defs><marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#e94560"/></marker></defs>
+      <!-- Boxes -->
+      <rect x="10" y="25" width="110" height="50" rx="6" fill="#1a1a2e"/><text x="65" y="47" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">SQL Query</text><text x="65" y="62" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-family="JetBrains Mono,monospace" font-size="9">INPUT</text>
+      <line x1="120" y1="50" x2="145" y2="50" stroke="#e94560" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="145" y="25" width="110" height="50" rx="6" fill="#0f3460"/><text x="200" y="47" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">Parser &amp;</text><text x="200" y="62" text-anchor="middle" fill="#89ddff" font-family="JetBrains Mono,monospace" font-size="9">Translator</text>
+      <line x1="255" y1="50" x2="280" y2="50" stroke="#e94560" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="280" y="25" width="110" height="50" rx="6" fill="#1e40af"/><text x="335" y="47" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">Optimiser</text><text x="335" y="62" text-anchor="middle" fill="#a5d6ff" font-family="JetBrains Mono,monospace" font-size="9">Query Plan</text>
+      <line x1="390" y1="50" x2="415" y2="50" stroke="#e94560" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="415" y="25" width="110" height="50" rx="6" fill="#5c21a0"/><text x="470" y="47" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">Executor</text><text x="470" y="62" text-anchor="middle" fill="#c792ea" font-family="JetBrains Mono,monospace" font-size="9">Run Plan</text>
+      <line x1="525" y1="50" x2="550" y2="50" stroke="#e94560" stroke-width="2" marker-end="url(#arr)"/>
+      <rect x="550" y="25" width="110" height="50" rx="6" fill="#1a7a4a"/><text x="605" y="47" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">Result Set</text><text x="605" y="62" text-anchor="middle" fill="#4ade80" font-family="JetBrains Mono,monospace" font-size="9">OUTPUT</text>
+    </svg>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;margin-top:14px;text-align:center;text-transform:uppercase;letter-spacing:1px">Figure 4.2 — Query Processing Pipeline</p>
+  </div>
+
+  <h3>4.3.2 Query Optimiser</h3>
+  <p>The query optimiser is one of the most complex and valuable components of a DBMS. It takes your SQL query and determines the <em>most efficient execution plan</em> — choosing which indexes to use, the order in which to join tables, and how to sort results.</p>
+
+  <div class="callout example">
+    <div class="callout-title">💡 Real Example</div>
+    When you write <code>SELECT * FROM students WHERE email = 'alice@student.ac.ug'</code>, the optimiser can either:<br><br>
+    <strong>Plan A (no index):</strong> Scan all 50,000 student rows — 50,000 comparisons<br>
+    <strong>Plan B (with index on email):</strong> B+ tree lookup — ~17 comparisons (log₂ 50,000)<br><br>
+    A good optimiser always chooses Plan B. This is the difference between a query taking 0.001s vs 5 seconds.
+  </div>
+
+  <!-- FUNCTION 3 -->
+  <h2>4.4 Function 3: Data Integrity Enforcement</h2>
+  <p>Data integrity means the data is <strong>accurate, consistent, and trustworthy</strong> at all times. The DBMS enforces integrity automatically so that no invalid data can enter the system, regardless of which application or user inserts it.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Integrity Type</th><th>Constraint</th><th>Rule Enforced</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Entity Integrity</strong></td><td>PRIMARY KEY</td><td>No NULL, no duplicates in PK column</td><td>student_id must be unique and non-null</td></tr>
+      <tr><td><strong>Referential Integrity</strong></td><td>FOREIGN KEY</td><td>FK value must exist in referenced table</td><td>dept_id in students must exist in departments</td></tr>
+      <tr><td><strong>Domain Integrity</strong></td><td>CHECK, data type</td><td>Values must be within allowed domain</td><td>gpa BETWEEN 0 AND 5; gender IN ('M','F')</td></tr>
+      <tr><td><strong>Column Integrity</strong></td><td>NOT NULL, UNIQUE</td><td>Column-level rules</td><td>email must be unique and not null</td></tr>
+      <tr><td><strong>User-Defined Integrity</strong></td><td>Triggers, Procedures</td><td>Business-specific rules</td><td>A student cannot enroll in more than 8 courses per semester</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- FUNCTION 4 -->
+  <h2>4.5 Function 4: Security and Access Control</h2>
+  <p>The DBMS must ensure that only <strong>authorised users</strong> can access the database, and that each user can only do what they are <strong>permitted</strong> to do.</p>
+
+  <h3>4.5.1 Authentication vs Authorisation</h3>
+  <ul>
+    <li><strong>Authentication:</strong> Verifying WHO you are (username + password, certificates)</li>
+    <li><strong>Authorisation:</strong> Determining WHAT you can do (SELECT, INSERT, UPDATE, DELETE on specific tables/columns)</li>
+  </ul>
+
+  <h3>4.5.2 SQL Privilege System (DCL)</h3>
+  <div class="callout example">
+    <div class="callout-title">🔐 Example: University Database Permissions</div>
+    <pre style="background:#1a1a2e;color:#e6edf3;padding:16px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px;overflow-x:auto">
+-- Grant a student READ-ONLY access to course catalog
+GRANT SELECT ON courses TO 'student_user';
+
+-- Grant a lecturer UPDATE access to marks only
+GRANT UPDATE(marks, grade) ON enrollments TO 'lecturer_user';
+
+-- Grant DBA full control
+GRANT ALL PRIVILEGES ON university_db.* TO 'dba_admin'
+    WITH GRANT OPTION;  -- can grant to others
+
+-- Revoke a permission
+REVOKE UPDATE ON enrollments FROM 'lecturer_user';
+
+-- Create a view to restrict column-level access
+CREATE VIEW student_safe_view AS
+    SELECT student_id, first_name, last_name, dept_id
+    FROM students;  -- hides email, DOB, GPA
+GRANT SELECT ON student_safe_view TO 'public_user';</pre>
+  </div>
+
+  <h3>4.5.3 Levels of Security</h3>
+  <ul>
+    <li><strong>Physical Level:</strong> Server room access, disk encryption</li>
+    <li><strong>Network Level:</strong> Firewalls, TLS/SSL for data in transit</li>
+    <li><strong>OS Level:</strong> Operating system file permissions</li>
+    <li><strong>DBMS Level:</strong> User accounts, roles, object privileges, row-level security</li>
+    <li><strong>Application Level:</strong> Input validation, prepared statements (prevent SQL injection)</li>
+  </ul>
+
+  <!-- FUNCTION 5 -->
+  <h2>4.6 Function 5: Concurrency Control</h2>
+  <p>Modern databases serve thousands of users simultaneously. Without concurrency control, simultaneous access causes data corruption. The DBMS must allow <strong>maximum parallelism</strong> while guaranteeing <strong>data consistency</strong>.</p>
+
+  <h3>4.6.1 Concurrency Problems</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Problem</th><th>What Happens</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lost Update</strong></td><td>Two users read same value; both update; one update is lost</td><td>Two tellers both deduct from same account</td></tr>
+      <tr><td><strong>Dirty Read</strong></td><td>User reads data changed by uncommitted transaction</td><td>Read a transfer amount that gets rolled back</td></tr>
+      <tr><td><strong>Non-Repeatable Read</strong></td><td>Same query returns different results within same transaction</td><td>Student balance changed between two reads</td></tr>
+      <tr><td><strong>Phantom Read</strong></td><td>New rows appear in repeated query due to another transaction's INSERT</td><td>Count of students changes between two counts</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>4.6.2 Solutions: Locking Protocols</h3>
+  <ul>
+    <li><strong>Shared Lock (S-lock):</strong> Multiple readers allowed; no writer. READ operations.</li>
+    <li><strong>Exclusive Lock (X-lock):</strong> Only one writer; no readers. WRITE operations.</li>
+    <li><strong>Two-Phase Locking (2PL):</strong> All locks acquired before any are released — guarantees serializability.</li>
+    <li><strong>MVCC (Multi-Version Concurrency Control):</strong> Readers see a snapshot; writers create new versions. Used by PostgreSQL, MySQL InnoDB. No read-write conflicts.</li>
+  </ul>
+
+  <!-- FUNCTION 6 -->
+  <h2>4.7 Function 6: Backup and Recovery</h2>
+  <p>Failures are inevitable — hardware crashes, power cuts, software bugs, and even accidental deletions. The DBMS must be able to <strong>restore the database to a consistent state</strong> after any failure.</p>
+
+  <h3>4.7.1 Types of Failures</h3>
+  <ul>
+    <li><strong>Transaction Failure:</strong> A single transaction fails (logic error, constraint violation)</li>
+    <li><strong>System Failure:</strong> DBMS crashes (power failure, OS crash) — buffer contents lost</li>
+    <li><strong>Media Failure:</strong> Disk corruption or failure — data lost from storage</li>
+    <li><strong>Disaster:</strong> Fire, flood, data centre outage</li>
+  </ul>
+
+  <h3>4.7.2 Recovery Mechanisms</h3>
+  <div class="callout definition">
+    <div class="callout-title">📖 Write-Ahead Logging (WAL)</div>
+    Before any change is written to the database, it is first written to a <strong>transaction log (redo log)</strong>. On recovery, the DBMS replays the log to redo committed transactions and undo uncommitted ones. This guarantees <strong>durability</strong> — the 'D' in ACID.
+  </div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Recovery Technique</th><th>Purpose</th><th>When Used</th></tr></thead>
+    <tbody>
+      <tr><td><strong>UNDO</strong></td><td>Reverse uncommitted changes (rollback)</td><td>Transaction failure or ROLLBACK command</td></tr>
+      <tr><td><strong>REDO</strong></td><td>Reapply committed changes lost from buffer</td><td>System crash recovery</td></tr>
+      <tr><td><strong>Checkpointing</strong></td><td>Periodically flush buffer to disk; mark safe point in log</td><td>Reduces recovery time after crash</td></tr>
+      <tr><td><strong>Full Backup</strong></td><td>Complete copy of entire database</td><td>Weekly/monthly — disaster recovery</td></tr>
+      <tr><td><strong>Incremental Backup</strong></td><td>Only changes since last backup</td><td>Daily — reduces backup time and storage</td></tr>
+      <tr><td><strong>Log-based Recovery</strong></td><td>Replay transaction log from last checkpoint</td><td>System crash — most common recovery</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- FUNCTION 7 -->
+  <h2>4.8 Function 7: Data Dictionary (System Catalog)</h2>
+  <p>The <strong>data dictionary</strong> (also called the system catalog or metadata repository) is a database within the database. It stores information <em>about</em> the data — its structure, relationships, constraints, users, and statistics.</p>
+
+  <div class="callout insight">
+    <div class="callout-title">💡 Key Insight</div>
+    The DBMS itself uses the data dictionary to function. When you run a SELECT query, the DBMS consults the catalog to verify that the table and columns exist, check your permissions, and look up statistics to optimise the query. <strong>Without the data dictionary, the DBMS cannot operate.</strong>
+  </div>
+
+  <h3>4.8.1 What the Data Dictionary Stores</h3>
+  <ul>
+    <li><strong>Table definitions:</strong> Column names, data types, constraints, default values</li>
+    <li><strong>Index definitions:</strong> Which columns are indexed, index type</li>
+    <li><strong>View definitions:</strong> The SQL query behind each view</li>
+    <li><strong>User accounts &amp; privileges:</strong> Who can do what to which objects</li>
+    <li><strong>Statistics:</strong> Number of rows, data distribution — used by the query optimiser</li>
+    <li><strong>Storage information:</strong> Physical location of tables and indexes</li>
+  </ul>
+
+  <div class="callout example">
+    <div class="callout-title">💻 Querying the Data Dictionary in MySQL</div>
+    <pre style="background:#1a1a2e;color:#e6edf3;padding:16px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px;overflow-x:auto">
+-- List all tables in a database
+SELECT table_name, table_rows, data_length
+FROM information_schema.TABLES
+WHERE table_schema = 'university_db';
+
+-- List all columns of the students table
+SELECT column_name, data_type, is_nullable, column_default
+FROM information_schema.COLUMNS
+WHERE table_name = 'students';
+
+-- List all indexes
+SELECT index_name, column_name, non_unique
+FROM information_schema.STATISTICS
+WHERE table_schema = 'university_db';
+
+-- List all constraints
+SELECT constraint_name, constraint_type, table_name
+FROM information_schema.TABLE_CONSTRAINTS
+WHERE table_schema = 'university_db';</pre>
+  </div>
+
+  <!-- Q&A -->
+  <h2>📝 Scenario Questions and Answers</h2>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 1</div>
+      <span class="difficulty diff-easy">Easy</span>
+      <div class="question-text">A student tries to insert a record with dept_id = 99 into the students table, but department 99 does not exist. Which DBMS function prevents this, and how?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p>This is the <strong>Data Integrity Enforcement</strong> function at work — specifically <strong>Referential Integrity</strong> enforced by the FOREIGN KEY constraint.</p>
+      <p>The DBMS checks whether dept_id = 99 exists in the departments table before allowing the INSERT. Since it doesn't, the DBMS raises a constraint violation error and rejects the insert:</p>
+      <pre style="background:#1a1a2e;color:#e6edf3;padding:14px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px">ERROR 1452: Cannot add or update a child row: a foreign key constraint fails
+(`university_db`.`students`, CONSTRAINT `fk_students_dept`
+FOREIGN KEY (`dept_id`) REFERENCES `departments` (`dept_id`))</pre>
+      <p>This is <strong>impossible to achieve reliably</strong> in a file-based system — each application would have to manually check the departments file before writing, and there's no guarantee all applications do this.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 2</div>
+      <span class="difficulty diff-medium">Medium</span>
+      <div class="question-text">The university's database server crashes in the middle of processing a batch fee payment for 500 students. 200 have been marked as 'Paid', the remaining 300 have not. How does the DBMS recover?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p>This is the <strong>Backup and Recovery</strong> function. The recovery depends on whether the batch was inside a single transaction or not:</p>
+      <ul>
+        <li><strong>If wrapped in a single TRANSACTION:</strong> The DBMS uses the <strong>Write-Ahead Log (WAL)</strong> to identify the transaction as incomplete (no COMMIT recorded). On restart, it performs an <strong>UNDO</strong> operation — rolling back all 200 updates so the database returns to the state before the batch started. No partial data remains.</li>
+        <li><strong>If NOT wrapped in a transaction (each update auto-committed):</strong> 200 students remain 'Paid', 300 remain 'Pending'. The DBA would need to re-run the remaining 300 manually.</li>
+      </ul>
+      <p><strong>Lesson:</strong> Always wrap batch operations in a single transaction — it's an all-or-nothing guarantee provided by the DBMS's recovery function.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 3</div>
+      <span class="difficulty diff-hard">Hard</span>
+      <div class="question-text">Two lecturers simultaneously try to update the marks of the same student in the same course. Lecturer A reads marks = 65 and wants to add 5 (to 70). Lecturer B reads marks = 65 and wants to add 10 (to 75). Without concurrency control, what happens? How does the DBMS solve it?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Without concurrency control — Lost Update Problem:</strong></p>
+      <ol>
+        <li>T1 (Lecturer A) reads marks = 65</li>
+        <li>T2 (Lecturer B) reads marks = 65</li>
+        <li>T1 writes marks = 70 (65 + 5)</li>
+        <li>T2 writes marks = 75 (65 + 10) — <strong>overwrites T1's update!</strong></li>
+        <li>Final result: 75 — T1's +5 is completely lost. Correct answer should be 80 (65+5+10).</li>
+      </ol>
+      <p><strong>DBMS solution — Two-Phase Locking:</strong></p>
+      <ul>
+        <li>T1 acquires an <strong>Exclusive Lock (X-lock)</strong> on the row</li>
+        <li>T2 tries to read the same row — must wait because X-lock blocks all access</li>
+        <li>T1 reads 65, calculates 70, writes 70, commits, releases X-lock</li>
+        <li>T2 now acquires X-lock, reads 70, calculates 80, writes 80, commits</li>
+        <li>Final result: <strong>80</strong> — correct!</li>
+      </ul>
+      <p>This is the <strong>Concurrency Control</strong> function ensuring serializability — the result is as if transactions ran one after another, even though they overlapped in time.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 4</div>
+      <span class="difficulty diff-medium">Medium</span>
+      <div class="question-text">A new student clerk is hired. They should be able to INSERT new students and UPDATE student contact information, but must NEVER be able to DELETE students or view salary data of lecturers. How does the DBA configure this?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p>This is the <strong>Security and Access Control</strong> function:</p>
+      <pre style="background:#1a1a2e;color:#e6edf3;padding:14px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px">
+-- 1. Create user account
+CREATE USER 'clerk_user'@'%' IDENTIFIED BY 'SecurePass2026!';
+
+-- 2. Grant specific privileges on students table only
+GRANT INSERT ON university_db.students TO 'clerk_user'@'%';
+GRANT UPDATE(first_name, last_name, email, phone)
+      ON university_db.students TO 'clerk_user'@'%';
+
+-- 3. Create a safe view of lecturers (no salary column)
+CREATE VIEW lecturers_safe AS
+    SELECT lecturer_id, full_name, email, dept_id, rank
+    FROM lecturers;  -- salary excluded!
+
+GRANT SELECT ON university_db.lecturers_safe TO 'clerk_user'@'%';
+
+-- No DELETE granted = clerk cannot delete
+-- No access to lecturers table directly = salary is invisible</pre>
+      <p>The clerk now has precisely the minimum permissions needed for their job — this principle is called the <strong>Principle of Least Privilege</strong>, a cornerstone of database security.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 5</div>
+      <span class="difficulty diff-easy">Easy</span>
+      <div class="question-text">Why is the data dictionary (system catalog) considered "the heart of the DBMS"? What would happen if it became corrupted?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p>The data dictionary is called the heart of the DBMS because <strong>every operation the DBMS performs requires consulting it</strong>:</p>
+      <ul>
+        <li>Parsing a query: "Does this table/column exist?" → consults catalog</li>
+        <li>Checking permissions: "Is this user allowed to SELECT from this table?" → consults catalog</li>
+        <li>Query optimisation: "How many rows in this table? What indexes exist?" → consults catalog</li>
+        <li>Enforcing constraints: "What are the FK rules for this table?" → consults catalog</li>
+        <li>Generating result sets: "What data types are these columns?" → consults catalog</li>
+      </ul>
+      <p><strong>If the data dictionary is corrupted:</strong> The DBMS cannot process ANY queries. It would not know what tables exist, who the users are, or what the schema looks like. The database would effectively be unusable even though all the actual data might be intact. This is why DBMSs store the catalog on disk with special redundancy and include it in every backup.</p>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <h3>📚 Chapter 4 Summary</h3>
+    <ul>
+      <li>A DBMS performs <strong>seven core functions</strong>: storage management, data retrieval, integrity enforcement, security, concurrency control, backup/recovery, and maintaining the data dictionary.</li>
+      <li><strong>Storage management</strong> uses pages, buffer pools, and B+ trees to efficiently organise data on disk.</li>
+      <li><strong>Data integrity</strong> is enforced through PRIMARY KEY, FOREIGN KEY, CHECK, UNIQUE, and NOT NULL constraints — automatically, for every operation.</li>
+      <li><strong>Security</strong> works through authentication + authorisation via SQL GRANT/REVOKE and views to limit column-level access.</li>
+      <li><strong>Concurrency control</strong> uses locking (2PL) or MVCC to prevent lost updates, dirty reads, and phantom reads.</li>
+      <li><strong>Recovery</strong> relies on Write-Ahead Logging (WAL) and checkpointing to restore consistent state after any failure.</li>
+      <li><strong>The data dictionary</strong> is metadata the DBMS uses to operate — it is queried on every single operation.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <a href="../index.html" class="home-btn">🏠 Home</a>
+  <a href="../03_DBMS_Architecture/index.html">← Chapter 3</a>
+  <a href="../05_Client_Server_Architecture/index.html">Chapter 5 →</a>
+</div>
+<footer><strong>Ayen Geoffrey Alexander</strong> · Chapter 4: Functions of a DBMS<br>ayengeoffreyalexander5@gmail.com · +256767765070 · © 2026 All Rights Reserved</footer>
+</div>
+</body>
+</html>

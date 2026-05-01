@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 12: Capstone Project — Hospital Management System | Ayen Geoffrey Alexander</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--gold:#f5a623;--teal:#0f3460;--light:#f7f5f2;--border:#e0ddd8;--success:#1a7a4a;--warning:#b45309;--info:#1e40af;--shadow:0 4px 24px rgba(26,26,46,.08);--shadow-lg:0 12px 48px rgba(26,26,46,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Serif 4',Georgia,serif;line-height:1.85;color:var(--primary);background:var(--light);font-size:17px}
+.page-wrapper{max-width:1000px;margin:0 auto;background:#fff;box-shadow:var(--shadow-lg);min-height:100vh}
+header{background:linear-gradient(135deg,#1a1a2e 0%,#0f3460 60%,#16213e 100%);color:#fff;position:relative;overflow:hidden;padding:0}
+.header-bg{position:absolute;inset:0;background-image:radial-gradient(ellipse at 15% 50%,rgba(233,69,96,.25) 0%,transparent 55%),radial-gradient(ellipse at 85% 20%,rgba(245,166,35,.15) 0%,transparent 45%)}
+.header-inner{position:relative;z-index:2;padding:60px 50px 50px}
+.chapter-badge{display:inline-block;background:var(--gold);color:var(--primary);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:20px}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:2.5em;font-weight:900;line-height:1.2;margin-bottom:10px}
+.header-sub{color:rgba(255,255,255,.75);font-size:1.05em;margin-bottom:24px}
+.author-strip{display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.author-av{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-shrink:0}
+.author-name{font-weight:600;color:#fff;font-size:14px}.author-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.breadcrumb{background:var(--teal);padding:12px 50px;display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.breadcrumb a{color:rgba(255,255,255,.8);text-decoration:none}.breadcrumb a:hover{color:var(--gold)}.breadcrumb span{color:var(--gold)}
+.content{padding:50px}
+.project-banner{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:10px;padding:36px;margin-bottom:48px;border:2px solid var(--gold)}
+.project-banner h2{font-family:'Playfair Display',serif;font-size:1.1em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;border:none;padding:0}
+.project-banner p{color:rgba(255,255,255,.9);margin-bottom:0;font-size:15px}
+h2{font-family:'Playfair Display',serif;font-size:1.8em;font-weight:700;color:var(--primary);margin:52px 0 20px;padding-bottom:12px;border-bottom:3px solid var(--accent)}
+h3{font-family:'Playfair Display',serif;font-size:1.25em;color:var(--teal);margin:36px 0 14px;font-weight:700}
+h4{font-family:'Source Serif 4',serif;font-size:1.05em;font-weight:600;color:var(--accent);margin:22px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+p{margin-bottom:18px;color:#2a2a3e}
+.callout{border-radius:6px;padding:22px 26px;margin:28px 0;border-left:5px solid}
+.callout-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.callout.definition{background:#eef3ff;border-color:var(--info)}.callout.definition .callout-title{color:var(--info)}
+.callout.example{background:#f0faf4;border-color:var(--success)}.callout.example .callout-title{color:var(--success)}
+.callout.insight{background:#fff0f3;border-color:var(--accent)}.callout.insight .callout-title{color:var(--accent)}
+.code-block{background:#0d1117;border-radius:8px;margin:22px 0;overflow:hidden;box-shadow:var(--shadow)}
+.code-header{background:#161b22;padding:10px 18px;display:flex;align-items:center;justify-content:space-between}
+.code-lang{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px}
+.code-dots{display:flex;gap:6px}.code-dot{width:12px;height:12px;border-radius:50%}
+.code-dot:nth-child(1){background:#ff5f57}.code-dot:nth-child(2){background:#febc2e}.code-dot:nth-child(3){background:#28c840}
+pre{padding:22px;overflow-x:auto;margin:0;line-height:1.7}
+pre code{font-family:'JetBrains Mono',monospace;font-size:13.5px;color:#e6edf3}
+.kw{color:#ff7b72;font-weight:600}.fn{color:#d2a8ff}.str{color:#a5d6ff}.num{color:#79c0ff}.cmt{color:#8b949e;font-style:italic}.tbl{color:#ffa657}
+.table-wrap{overflow-x:auto;margin:22px 0;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{background:var(--primary);color:#fff;padding:12px 15px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
+tbody td{padding:11px 15px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#f7f5f2}
+.schema-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin:28px 0}
+.schema-t{background:#fff;border:2px solid var(--border);border-radius:6px;overflow:hidden;font-size:13px;box-shadow:var(--shadow)}
+.schema-t-head{background:var(--primary);color:#fff;padding:9px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
+.schema-t-row{padding:7px 14px;border-bottom:1px solid var(--border);display:flex;gap:6px;align-items:center}
+.schema-t-row:last-child{border-bottom:none}
+.f-name{font-family:'JetBrains Mono',monospace;color:var(--teal);font-size:12px}
+.f-type{font-family:'JetBrains Mono',monospace;color:#888;font-size:10px}
+.pk-badge{background:#fffbeb;color:var(--warning);border:1px solid rgba(245,166,35,.4);font-family:'JetBrains Mono',monospace;font-size:9px;padding:1px 5px;border-radius:2px}
+.fk-badge{background:#fff0f3;color:var(--accent);border:1px solid rgba(233,69,96,.3);font-family:'JetBrains Mono',monospace;font-size:9px;padding:1px 5px;border-radius:2px}
+.completion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:28px 0}
+.completion-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px;text-align:center}
+.completion-card .score{font-family:'Playfair Display',serif;font-size:2.5em;font-weight:700;color:var(--accent);display:block}
+.completion-card .label{font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px}
+.bottom-nav{background:var(--primary);padding:24px 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.bottom-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid rgba(255,255,255,.15);transition:background .2s}
+.bottom-nav a:hover{background:var(--accent)}.bottom-nav .home-btn{background:var(--accent);border-color:var(--accent)}
+footer{background:#0d0d1a;color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:13px;font-family:'JetBrains Mono',monospace}footer strong{color:var(--gold)}
+ul,ol{padding-left:24px;margin-bottom:18px}li{margin-bottom:8px}strong{color:var(--primary);font-weight:600}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="chapter-badge">⭐ Chapter 12 — Capstone Project</div>
+    <h1>Hospital Management<br>System</h1>
+    <p class="header-sub">Apply every concept from this course — E-R design, normalization, relational schema, SQL queries, views, stored procedures, and transaction management — in one complete real-world project.</p>
+    <div class="author-strip">
+      <div class="author-av">A</div>
+      <div><div class="author-name">Ayen Geoffrey Alexander</div><div class="author-meta">ayengeoffreyalexander5@gmail.com · +256767765070</div></div>
+    </div>
+  </div>
+</header>
+<div class="breadcrumb"><a href="../index.html">🏠 Home</a> › <span>Chapter 12: Capstone Project</span></div>
+
+<div class="content">
+
+<div class="project-banner">
+  <h2>🏥 Project Brief</h2>
+  <p>Design and implement a complete <strong>Hospital Management System (HMS)</strong> database for <em>Kampala General Hospital</em>. The system must manage patients, doctors, wards, appointments, treatments, prescriptions, billing, and staff. You will produce: an E-R diagram, normalized relational schema, complete DDL, sample data, 20 SQL queries, and supporting database objects (views, stored procedures, triggers).</p>
+</div>
+
+<!-- Step 1: Requirements -->
+<h2>Step 1: Requirements Analysis</h2>
+<p>From interviews with hospital administrators, we gather these requirements:</p>
+<ul>
+  <li>The hospital has multiple <strong>wards</strong> (e.g., Maternity, ICU, General), each with a capacity and a charge per day</li>
+  <li><strong>Patients</strong> are admitted to one ward at a time; their admission and discharge dates are tracked</li>
+  <li><strong>Doctors</strong> have specializations and belong to departments; a doctor can treat many patients</li>
+  <li><strong>Appointments</strong> connect patients with doctors, with date/time and status (Scheduled, Completed, Cancelled)</li>
+  <li><strong>Treatments</strong> record what was done: diagnosis, procedure, treatment date, and which doctor performed it</li>
+  <li><strong>Prescriptions</strong> list medicines, dosage, and duration per treatment</li>
+  <li><strong>Bills</strong> calculate total charges: ward fees + treatment fees + medicine costs</li>
+  <li><strong>Staff</strong> (nurses, receptionists, lab technicians) are assigned to wards</li>
+</ul>
+
+<!-- Step 2: E-R Diagram -->
+<h2>Step 2: Entity-Relationship Diagram</h2>
+
+<div style="background:#f9f8f6;border:1px solid var(--border);border-radius:8px;padding:28px;margin:28px 0;overflow-x:auto">
+<svg viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" style="min-width:600px;max-width:760px;width:100%">
+  <defs><marker id="ep" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#888"/></marker></defs>
+
+  <!-- PATIENT -->
+  <rect x="10" y="180" width="130" height="50" rx="6" fill="#1a1a2e" stroke="#e94560" stroke-width="2"/>
+  <text x="75" y="210" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="13" font-weight="700">PATIENT</text>
+
+  <!-- DOCTOR -->
+  <rect x="330" y="30" width="120" height="50" rx="6" fill="#1a1a2e" stroke="#f5a623" stroke-width="2"/>
+  <text x="390" y="60" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="13" font-weight="700">DOCTOR</text>
+
+  <!-- WARD -->
+  <rect x="330" y="340" width="120" height="50" rx="6" fill="#1a1a2e" stroke="#64ffda" stroke-width="2"/>
+  <text x="390" y="370" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="13" font-weight="700">WARD</text>
+
+  <!-- APPOINTMENT diamond -->
+  <polygon points="250,120 300,100 350,120 300,140" fill="#0f3460" stroke="#89ddff" stroke-width="1.5"/>
+  <text x="300" y="124" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">APPT</text>
+
+  <!-- TREATMENT diamond -->
+  <polygon points="250,240 300,220 350,240 300,260" fill="#5c21a0" stroke="#c792ea" stroke-width="1.5"/>
+  <text x="300" y="244" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">TREAT</text>
+
+  <!-- ADMISSION diamond -->
+  <polygon points="175,290 225,270 275,290 225,310" fill="#1a7a4a" stroke="#addb67" stroke-width="1.5"/>
+  <text x="225" y="294" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">ADMITTED</text>
+
+  <!-- BILL -->
+  <rect x="580" y="180" width="100" height="50" rx="6" fill="#1a1a2e" stroke="#ff8b50" stroke-width="2"/>
+  <text x="630" y="210" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="12" font-weight="700">BILL</text>
+
+  <!-- PRESCRIPTION -->
+  <rect x="490" y="280" width="130" height="50" rx="6" fill="#1a1a2e" stroke="#c792ea" stroke-width="2"/>
+  <text x="555" y="310" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="11" font-weight="700">PRESCRIPTION</text>
+
+  <!-- STAFF -->
+  <rect x="490" y="380" width="100" height="50" rx="6" fill="#1a1a2e" stroke="#addb67" stroke-width="2"/>
+  <text x="540" y="410" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="12" font-weight="700">STAFF</text>
+
+  <!-- Connection lines -->
+  <line x1="140" y1="195" x2="250" y2="125" stroke="#888" stroke-width="1.5"/>
+  <line x1="350" y1="115" x2="340" y2="65" stroke="#888" stroke-width="1.5"/>
+  <text x="190" y="152" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">M</text>
+  <text x="346" y="95" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">N</text>
+
+  <line x1="140" y1="210" x2="250" y2="240" stroke="#888" stroke-width="1.5"/>
+  <line x1="350" y1="240" x2="340" y2="65" stroke="#888" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="185" y="232" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">M</text>
+  <text x="345" y="165" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">N</text>
+
+  <line x1="140" y1="220" x2="175" y2="285" stroke="#888" stroke-width="1.5"/>
+  <line x1="275" y1="290" x2="330" y2="360" stroke="#888" stroke-width="1.5"/>
+  <text x="148" y="258" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">N</text>
+  <text x="298" y="330" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">1</text>
+
+  <line x1="450" y1="300" x2="490" y2="300" stroke="#888" stroke-width="1.5"/>
+  <line x1="450" y1="200" x2="580" y2="200" stroke="#888" stroke-width="1.5"/>
+  <line x1="450" y1="365" x2="490" y2="395" stroke="#888" stroke-width="1.5"/>
+  <line x1="450" y1="365" x2="540" y2="400" stroke="#888" stroke-width="1.5"/>
+
+  <!-- Cardinality labels -->
+  <text x="330" y="98" fill="var(--gold)" font-family="JetBrains Mono,monospace" font-size="9">has_doctor: M→1</text>
+  <text x="15" y="175" fill="#e94560" font-family="JetBrains Mono,monospace" font-size="9">patient_id(PK)</text>
+  <text x="332" y="28" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="9">doctor_id(PK)</text>
+  <text x="332" y="338" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">ward_id(PK)</text>
+
+  <!-- Legend -->
+  <rect x="10" y="440" width="12" height="12" fill="#1a1a2e" stroke="#e94560" stroke-width="2"/>
+  <text x="28" y="452" fill="#555" font-family="JetBrains Mono,monospace" font-size="9">= Entity</text>
+  <polygon points="80,449 95,443 110,449 95,455" fill="#0f3460" stroke="#89ddff" stroke-width="1.5"/>
+  <text x="115" y="452" fill="#555" font-family="JetBrains Mono,monospace" font-size="9">= Relationship</text>
+</svg>
+<p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:1px">Figure 12.1 — HMS Entity-Relationship Diagram</p>
+</div>
+
+<!-- Step 3: Schema -->
+<h2>Step 3: Normalized Relational Schema</h2>
+<p>After converting the E-R diagram and normalizing to 3NF, we get the following schema:</p>
+
+<div class="schema-grid">
+  <div class="schema-t">
+    <div class="schema-t-head">🏥 WARDS</div>
+    <div class="schema-t-row"><span class="f-name">ward_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">ward_name</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">capacity</span><span class="f-type">INT</span></div>
+    <div class="schema-t-row"><span class="f-name">daily_charge</span><span class="f-type">DECIMAL</span></div>
+    <div class="schema-t-row"><span class="f-name">ward_type</span><span class="f-type">VARCHAR</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">🏢 DEPARTMENTS</div>
+    <div class="schema-t-row"><span class="f-name">dept_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">dept_name</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">location</span><span class="f-type">VARCHAR</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">👨‍⚕️ DOCTORS</div>
+    <div class="schema-t-row"><span class="f-name">doctor_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">full_name</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">specialization</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">dept_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">phone</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">email</span><span class="f-type">VARCHAR</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">🧑‍🤝‍🧑 PATIENTS</div>
+    <div class="schema-t-row"><span class="f-name">patient_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">full_name</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">date_of_birth</span><span class="f-type">DATE</span></div>
+    <div class="schema-t-row"><span class="f-name">gender</span><span class="f-type">CHAR(1)</span></div>
+    <div class="schema-t-row"><span class="f-name">blood_type</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">phone</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">address</span><span class="f-type">TEXT</span></div>
+    <div class="schema-t-row"><span class="f-name">emergency_contact</span><span class="f-type">VARCHAR</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">🛏️ ADMISSIONS</div>
+    <div class="schema-t-row"><span class="f-name">admission_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">patient_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">ward_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">admit_date</span><span class="f-type">DATE</span></div>
+    <div class="schema-t-row"><span class="f-name">discharge_date</span><span class="f-type">DATE</span></div>
+    <div class="schema-t-row"><span class="f-name">status</span><span class="f-type">VARCHAR</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">📅 APPOINTMENTS</div>
+    <div class="schema-t-row"><span class="f-name">appt_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">patient_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">doctor_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">appt_datetime</span><span class="f-type">DATETIME</span></div>
+    <div class="schema-t-row"><span class="f-name">reason</span><span class="f-type">TEXT</span></div>
+    <div class="schema-t-row"><span class="f-name">status</span><span class="f-type">VARCHAR</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">💊 TREATMENTS</div>
+    <div class="schema-t-row"><span class="f-name">treatment_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">patient_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">doctor_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">treatment_date</span><span class="f-type">DATE</span></div>
+    <div class="schema-t-row"><span class="f-name">diagnosis</span><span class="f-type">TEXT</span></div>
+    <div class="schema-t-row"><span class="f-name">procedure_done</span><span class="f-type">TEXT</span></div>
+    <div class="schema-t-row"><span class="f-name">treatment_fee</span><span class="f-type">DECIMAL</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">💉 PRESCRIPTIONS</div>
+    <div class="schema-t-row"><span class="f-name">prescription_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">treatment_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">medicine_name</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">dosage</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">duration_days</span><span class="f-type">INT</span></div>
+    <div class="schema-t-row"><span class="f-name">unit_cost</span><span class="f-type">DECIMAL</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">🧾 BILLS</div>
+    <div class="schema-t-row"><span class="f-name">bill_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">patient_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">admission_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">bill_date</span><span class="f-type">DATE</span></div>
+    <div class="schema-t-row"><span class="f-name">ward_charges</span><span class="f-type">DECIMAL</span></div>
+    <div class="schema-t-row"><span class="f-name">treatment_charges</span><span class="f-type">DECIMAL</span></div>
+    <div class="schema-t-row"><span class="f-name">medicine_charges</span><span class="f-type">DECIMAL</span></div>
+    <div class="schema-t-row"><span class="f-name">total_amount</span><span class="f-type">DECIMAL</span></div>
+    <div class="schema-t-row"><span class="f-name">payment_status</span><span class="f-type">VARCHAR</span></div>
+  </div>
+  <div class="schema-t">
+    <div class="schema-t-head">👩‍⚕️ STAFF</div>
+    <div class="schema-t-row"><span class="f-name">staff_id</span><span class="f-type">INT</span><span class="pk-badge">PK</span></div>
+    <div class="schema-t-row"><span class="f-name">full_name</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">role</span><span class="f-type">VARCHAR</span></div>
+    <div class="schema-t-row"><span class="f-name">ward_id</span><span class="f-type">INT</span><span class="fk-badge">FK</span></div>
+    <div class="schema-t-row"><span class="f-name">salary</span><span class="f-type">DECIMAL</span></div>
+    <div class="schema-t-row"><span class="f-name">shift</span><span class="f-type">VARCHAR</span></div>
+  </div>
+</div>
+
+<!-- Step 4: DDL -->
+<h2>Step 4: Database Creation (DDL)</h2>
+<div class="code-block">
+  <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — HMS Complete DDL</div></div>
+  <pre><code><span class="kw">CREATE DATABASE</span> kampala_hospital_hms;
+<span class="kw">USE</span> kampala_hospital_hms;
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">wards</span> (
+    ward_id      <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    ward_name    <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL UNIQUE</span>,
+    ward_type    <span class="fn">VARCHAR</span>(<span class="num">50</span>) <span class="kw">CHECK</span>(ward_type <span class="kw">IN</span>(<span class="str">'General'</span>,<span class="str">'ICU'</span>,<span class="str">'Maternity'</span>,<span class="str">'Pediatric'</span>,<span class="str">'Surgical'</span>,<span class="str">'Emergency'</span>)),
+    capacity     <span class="fn">INT</span> <span class="kw">NOT NULL CHECK</span>(capacity <span class="op">&gt;</span> <span class="num">0</span>),
+    daily_charge <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">departments</span> (
+    dept_id   <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    dept_name <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL UNIQUE</span>,
+    location  <span class="fn">VARCHAR</span>(<span class="num">100</span>)
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">doctors</span> (
+    doctor_id      <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    full_name      <span class="fn">VARCHAR</span>(<span class="num">150</span>) <span class="kw">NOT NULL</span>,
+    specialization <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    dept_id        <span class="fn">INT</span> <span class="kw">REFERENCES</span> <span class="tbl">departments</span>(dept_id),
+    phone          <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="kw">UNIQUE</span>,
+    email          <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">UNIQUE</span>,
+    license_no     <span class="fn">VARCHAR</span>(<span class="num">50</span>) <span class="kw">UNIQUE NOT NULL</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">patients</span> (
+    patient_id        <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    full_name         <span class="fn">VARCHAR</span>(<span class="num">150</span>) <span class="kw">NOT NULL</span>,
+    date_of_birth     <span class="fn">DATE</span> <span class="kw">NOT NULL</span>,
+    gender            <span class="fn">CHAR</span>(<span class="num">1</span>) <span class="kw">CHECK</span>(gender <span class="kw">IN</span>(<span class="str">'M'</span>,<span class="str">'F'</span>,<span class="str">'O'</span>)),
+    blood_type        <span class="fn">VARCHAR</span>(<span class="num">5</span>),
+    phone             <span class="fn">VARCHAR</span>(<span class="num">20</span>),
+    address           <span class="fn">TEXT</span>,
+    emergency_contact <span class="fn">VARCHAR</span>(<span class="num">150</span>),
+    registration_date <span class="fn">DATE</span> <span class="kw">DEFAULT</span> (<span class="fn">CURRENT_DATE</span>)
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">admissions</span> (
+    admission_id   <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    patient_id     <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">patients</span>(patient_id),
+    ward_id        <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">wards</span>(ward_id),
+    admit_date     <span class="fn">DATE</span> <span class="kw">NOT NULL DEFAULT</span> (<span class="fn">CURRENT_DATE</span>),
+    discharge_date <span class="fn">DATE</span>,
+    status         <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="kw">DEFAULT</span> <span class="str">'Active'</span> <span class="kw">CHECK</span>(status <span class="kw">IN</span>(<span class="str">'Active'</span>,<span class="str">'Discharged'</span>,<span class="str">'Transferred'</span>)),
+    <span class="kw">CHECK</span>(discharge_date <span class="kw">IS NULL OR</span> discharge_date <span class="op">&gt;=</span> admit_date)
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">appointments</span> (
+    appt_id       <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    patient_id    <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">patients</span>(patient_id),
+    doctor_id     <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">doctors</span>(doctor_id),
+    appt_datetime <span class="fn">DATETIME</span> <span class="kw">NOT NULL</span>,
+    reason        <span class="fn">TEXT</span>,
+    status        <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="kw">DEFAULT</span> <span class="str">'Scheduled'</span> <span class="kw">CHECK</span>(status <span class="kw">IN</span>(<span class="str">'Scheduled'</span>,<span class="str">'Completed'</span>,<span class="str">'Cancelled'</span>,<span class="str">'No-Show'</span>))
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">treatments</span> (
+    treatment_id   <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    patient_id     <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">patients</span>(patient_id),
+    doctor_id      <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">doctors</span>(doctor_id),
+    treatment_date <span class="fn">DATE</span> <span class="kw">NOT NULL</span>,
+    diagnosis      <span class="fn">TEXT</span> <span class="kw">NOT NULL</span>,
+    procedure_done <span class="fn">TEXT</span>,
+    treatment_fee  <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">DEFAULT</span> <span class="num">0</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">prescriptions</span> (
+    prescription_id <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    treatment_id    <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">treatments</span>(treatment_id),
+    medicine_name   <span class="fn">VARCHAR</span>(<span class="num">150</span>) <span class="kw">NOT NULL</span>,
+    dosage          <span class="fn">VARCHAR</span>(<span class="num">100</span>),
+    duration_days   <span class="fn">INT</span> <span class="kw">CHECK</span>(duration_days <span class="op">&gt;</span> <span class="num">0</span>),
+    unit_cost       <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">DEFAULT</span> <span class="num">0</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">bills</span> (
+    bill_id            <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    patient_id         <span class="fn">INT</span> <span class="kw">NOT NULL REFERENCES</span> <span class="tbl">patients</span>(patient_id),
+    admission_id       <span class="fn">INT</span> <span class="kw">REFERENCES</span> <span class="tbl">admissions</span>(admission_id),
+    bill_date          <span class="fn">DATE</span> <span class="kw">DEFAULT</span> (<span class="fn">CURRENT_DATE</span>),
+    ward_charges       <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">DEFAULT</span> <span class="num">0</span>,
+    treatment_charges  <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">DEFAULT</span> <span class="num">0</span>,
+    medicine_charges   <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">DEFAULT</span> <span class="num">0</span>,
+    total_amount       <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">GENERATED ALWAYS AS</span>
+                       (ward_charges <span class="op">+</span> treatment_charges <span class="op">+</span> medicine_charges) <span class="kw">STORED</span>,
+    payment_status     <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="kw">DEFAULT</span> <span class="str">'Unpaid'</span> <span class="kw">CHECK</span>(payment_status <span class="kw">IN</span>(<span class="str">'Unpaid'</span>,<span class="str">'Paid'</span>,<span class="str">'Partial'</span>,<span class="str">'Waived'</span>))
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tbl">staff</span> (
+    staff_id  <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    full_name <span class="fn">VARCHAR</span>(<span class="num">150</span>) <span class="kw">NOT NULL</span>,
+    role      <span class="fn">VARCHAR</span>(<span class="num">50</span>) <span class="kw">CHECK</span>(role <span class="kw">IN</span>(<span class="str">'Nurse'</span>,<span class="str">'Lab Tech'</span>,<span class="str">'Receptionist'</span>,<span class="str">'Cleaner'</span>,<span class="str">'Pharmacist'</span>)),
+    ward_id   <span class="fn">INT</span> <span class="kw">REFERENCES</span> <span class="tbl">wards</span>(ward_id),
+    salary    <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>),
+    shift     <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="kw">CHECK</span>(shift <span class="kw">IN</span>(<span class="str">'Morning'</span>,<span class="str">'Afternoon'</span>,<span class="str">'Night'</span>))
+);</code></pre>
+</div>
+
+<!-- Step 5: 20 SQL Queries -->
+<h2>Step 5: 20 Essential HMS SQL Queries</h2>
+
+<div class="code-block">
+  <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — 20 HMS Queries with Explanations</div></div>
+  <pre><code><span class="cmt">-- Q1: List all currently admitted patients with ward info</span>
+<span class="kw">SELECT</span>
+    p.full_name         <span class="kw">AS</span> patient_name,
+    w.ward_name,
+    w.ward_type,
+    a.admit_date,
+    <span class="fn">DATEDIFF</span>(<span class="fn">CURDATE</span>(), a.admit_date) <span class="kw">AS</span> days_admitted
+<span class="kw">FROM</span> <span class="tbl">admissions</span> a
+<span class="kw">JOIN</span> <span class="tbl">patients</span> p <span class="kw">ON</span> a.patient_id <span class="op">=</span> p.patient_id
+<span class="kw">JOIN</span> <span class="tbl">wards</span> w    <span class="kw">ON</span> a.ward_id   <span class="op">=</span> w.ward_id
+<span class="kw">WHERE</span> a.status <span class="op">=</span> <span class="str">'Active'</span>
+<span class="kw">ORDER BY</span> a.admit_date;
+
+<span class="cmt">-- Q2: Total revenue per ward this month</span>
+<span class="kw">SELECT</span>
+    w.ward_name,
+    <span class="fn">COUNT</span>(b.bill_id)           <span class="kw">AS</span> bills_count,
+    <span class="fn">SUM</span>(b.ward_charges)        <span class="kw">AS</span> ward_revenue,
+    <span class="fn">SUM</span>(b.total_amount)        <span class="kw">AS</span> total_revenue
+<span class="kw">FROM</span> <span class="tbl">bills</span> b
+<span class="kw">JOIN</span> <span class="tbl">admissions</span> a <span class="kw">ON</span> b.admission_id <span class="op">=</span> a.admission_id
+<span class="kw">JOIN</span> <span class="tbl">wards</span> w       <span class="kw">ON</span> a.ward_id      <span class="op">=</span> w.ward_id
+<span class="kw">WHERE</span> <span class="fn">MONTH</span>(b.bill_date) <span class="op">=</span> <span class="fn">MONTH</span>(<span class="fn">CURDATE</span>())
+<span class="kw">GROUP BY</span> w.ward_id, w.ward_name
+<span class="kw">ORDER BY</span> total_revenue <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q3: Doctor workload - appointments and treatments this week</span>
+<span class="kw">SELECT</span>
+    d.full_name,
+    d.specialization,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> a.appt_id)       <span class="kw">AS</span> appointments,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> t.treatment_id)  <span class="kw">AS</span> treatments
+<span class="kw">FROM</span> <span class="tbl">doctors</span> d
+<span class="kw">LEFT JOIN</span> <span class="tbl">appointments</span> a  <span class="kw">ON</span> d.doctor_id <span class="op">=</span> a.doctor_id
+    <span class="kw">AND</span> <span class="fn">WEEK</span>(a.appt_datetime) <span class="op">=</span> <span class="fn">WEEK</span>(<span class="fn">NOW</span>())
+<span class="kw">LEFT JOIN</span> <span class="tbl">treatments</span> t    <span class="kw">ON</span> d.doctor_id <span class="op">=</span> t.doctor_id
+    <span class="kw">AND</span> <span class="fn">WEEK</span>(t.treatment_date) <span class="op">=</span> <span class="fn">WEEK</span>(<span class="fn">NOW</span>())
+<span class="kw">GROUP BY</span> d.doctor_id, d.full_name, d.specialization
+<span class="kw">ORDER BY</span> (appointments <span class="op">+</span> treatments) <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q4: Ward occupancy rate</span>
+<span class="kw">SELECT</span>
+    w.ward_name,
+    w.capacity,
+    <span class="fn">COUNT</span>(a.admission_id)                               <span class="kw">AS</span> current_patients,
+    <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(a.admission_id) <span class="op">*</span> <span class="num">100.0</span> / w.capacity, <span class="num">1</span>) <span class="kw">AS</span> occupancy_pct
+<span class="kw">FROM</span> <span class="tbl">wards</span> w
+<span class="kw">LEFT JOIN</span> <span class="tbl">admissions</span> a <span class="kw">ON</span> w.ward_id <span class="op">=</span> a.ward_id <span class="kw">AND</span> a.status <span class="op">=</span> <span class="str">'Active'</span>
+<span class="kw">GROUP BY</span> w.ward_id, w.ward_name, w.capacity
+<span class="kw">ORDER BY</span> occupancy_pct <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q5: Patients with unpaid bills over 30 days</span>
+<span class="kw">SELECT</span>
+    p.full_name, p.phone,
+    b.bill_date, b.total_amount,
+    <span class="fn">DATEDIFF</span>(<span class="fn">CURDATE</span>(), b.bill_date) <span class="kw">AS</span> days_overdue
+<span class="kw">FROM</span> <span class="tbl">bills</span> b
+<span class="kw">JOIN</span> <span class="tbl">patients</span> p <span class="kw">ON</span> b.patient_id <span class="op">=</span> p.patient_id
+<span class="kw">WHERE</span>
+    b.payment_status <span class="op">=</span> <span class="str">'Unpaid'</span>
+    <span class="kw">AND</span> <span class="fn">DATEDIFF</span>(<span class="fn">CURDATE</span>(), b.bill_date) <span class="op">&gt;</span> <span class="num">30</span>
+<span class="kw">ORDER BY</span> days_overdue <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q6: Top prescribed medicines and their total cost</span>
+<span class="kw">SELECT</span>
+    medicine_name,
+    <span class="fn">COUNT</span>(*)              <span class="kw">AS</span> times_prescribed,
+    <span class="fn">SUM</span>(unit_cost)        <span class="kw">AS</span> total_cost
+<span class="kw">FROM</span> <span class="tbl">prescriptions</span>
+<span class="kw">GROUP BY</span> medicine_name
+<span class="kw">ORDER BY</span> times_prescribed <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">10</span>;
+
+<span class="cmt">-- Q7: Complete patient history (all admissions + treatments)</span>
+<span class="kw">SELECT</span>
+    p.full_name,
+    a.admit_date, a.discharge_date, w.ward_name,
+    t.treatment_date, t.diagnosis, d.full_name <span class="kw">AS</span> doctor
+<span class="kw">FROM</span> <span class="tbl">patients</span> p
+<span class="kw">LEFT JOIN</span> <span class="tbl">admissions</span>  a <span class="kw">ON</span> p.patient_id <span class="op">=</span> a.patient_id
+<span class="kw">LEFT JOIN</span> <span class="tbl">wards</span>        w <span class="kw">ON</span> a.ward_id    <span class="op">=</span> w.ward_id
+<span class="kw">LEFT JOIN</span> <span class="tbl">treatments</span>  t <span class="kw">ON</span> p.patient_id <span class="op">=</span> t.patient_id
+<span class="kw">LEFT JOIN</span> <span class="tbl">doctors</span>     d <span class="kw">ON</span> t.doctor_id  <span class="op">=</span> d.doctor_id
+<span class="kw">WHERE</span> p.patient_id <span class="op">=</span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> a.admit_date, t.treatment_date;
+
+<span class="cmt">-- Q8: Average length of stay per ward type</span>
+<span class="kw">SELECT</span>
+    w.ward_type,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(<span class="fn">DATEDIFF</span>(a.discharge_date, a.admit_date)), <span class="num">1</span>) <span class="kw">AS</span> avg_days_stay,
+    <span class="fn">MAX</span>(<span class="fn">DATEDIFF</span>(a.discharge_date, a.admit_date))            <span class="kw">AS</span> max_stay,
+    <span class="fn">COUNT</span>(a.admission_id)                                     <span class="kw">AS</span> total_admissions
+<span class="kw">FROM</span> <span class="tbl">admissions</span> a
+<span class="kw">JOIN</span> <span class="tbl">wards</span> w <span class="kw">ON</span> a.ward_id <span class="op">=</span> w.ward_id
+<span class="kw">WHERE</span> a.discharge_date <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> w.ward_type
+<span class="kw">ORDER BY</span> avg_days_stay <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q9: Doctors who have no appointments this month</span>
+<span class="kw">SELECT</span> d.full_name, d.specialization
+<span class="kw">FROM</span> <span class="tbl">doctors</span> d
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">appointments</span> a
+    <span class="kw">WHERE</span> a.doctor_id <span class="op">=</span> d.doctor_id
+      <span class="kw">AND</span> <span class="fn">MONTH</span>(a.appt_datetime) <span class="op">=</span> <span class="fn">MONTH</span>(<span class="fn">NOW</span>())
+);
+
+<span class="cmt">-- Q10: Monthly revenue trend (last 12 months)</span>
+<span class="kw">SELECT</span>
+    <span class="fn">DATE_FORMAT</span>(bill_date, <span class="str">'%Y-%m'</span>) <span class="kw">AS</span> month,
+    <span class="fn">COUNT</span>(*)                        <span class="kw">AS</span> bills_issued,
+    <span class="fn">SUM</span>(total_amount)               <span class="kw">AS</span> gross_revenue,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> payment_status<span class="op">=</span><span class="str">'Paid'</span> <span class="kw">THEN</span> total_amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> collected,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> payment_status<span class="op">=</span><span class="str">'Unpaid'</span> <span class="kw">THEN</span> total_amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> outstanding
+<span class="kw">FROM</span> <span class="tbl">bills</span>
+<span class="kw">WHERE</span> bill_date <span class="op">&gt;=</span> <span class="fn">DATE_SUB</span>(<span class="fn">CURDATE</span>(), <span class="kw">INTERVAL</span> <span class="num">12</span> <span class="kw">MONTH</span>)
+<span class="kw">GROUP BY</span> <span class="fn">DATE_FORMAT</span>(bill_date, <span class="str">'%Y-%m'</span>)
+<span class="kw">ORDER BY</span> month;</code></pre>
+</div>
+
+<!-- Step 6: Views and Stored Procedures -->
+<h2>Step 6: Views, Stored Procedures &amp; Triggers</h2>
+
+<div class="code-block">
+  <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — HMS Database Objects</div></div>
+  <pre><code><span class="cmt">-- VIEW 1: Active patient dashboard</span>
+<span class="kw">CREATE VIEW</span> active_patients_dashboard <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    p.patient_id, p.full_name, p.blood_type, p.phone,
+    w.ward_name, w.ward_type, w.daily_charge,
+    a.admit_date,
+    <span class="fn">DATEDIFF</span>(<span class="fn">CURDATE</span>(), a.admit_date)        <span class="kw">AS</span> days_in_ward,
+    <span class="fn">DATEDIFF</span>(<span class="fn">CURDATE</span>(), a.admit_date) <span class="op">*</span> w.daily_charge <span class="kw">AS</span> accrued_ward_cost
+<span class="kw">FROM</span> <span class="tbl">patients</span> p
+<span class="kw">JOIN</span> <span class="tbl">admissions</span> a <span class="kw">ON</span> p.patient_id <span class="op">=</span> a.patient_id <span class="kw">AND</span> a.status <span class="op">=</span> <span class="str">'Active'</span>
+<span class="kw">JOIN</span> <span class="tbl">wards</span> w <span class="kw">ON</span> a.ward_id <span class="op">=</span> w.ward_id;
+
+<span class="cmt">-- VIEW 2: Doctor performance summary</span>
+<span class="kw">CREATE VIEW</span> doctor_performance <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    d.doctor_id, d.full_name, d.specialization, dept.dept_name,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> t.patient_id)    <span class="kw">AS</span> unique_patients,
+    <span class="fn">COUNT</span>(t.treatment_id)           <span class="kw">AS</span> total_treatments,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(t.treatment_fee), <span class="num">2</span>) <span class="kw">AS</span> avg_treatment_fee,
+    <span class="fn">SUM</span>(t.treatment_fee)            <span class="kw">AS</span> total_revenue_generated
+<span class="kw">FROM</span> <span class="tbl">doctors</span> d
+<span class="kw">LEFT JOIN</span> <span class="tbl">departments</span> dept <span class="kw">ON</span> d.dept_id <span class="op">=</span> dept.dept_id
+<span class="kw">LEFT JOIN</span> <span class="tbl">treatments</span>  t    <span class="kw">ON</span> d.doctor_id <span class="op">=</span> t.doctor_id
+<span class="kw">GROUP BY</span> d.doctor_id, d.full_name, d.specialization, dept.dept_name;
+
+<span class="cmt">-- STORED PROCEDURE: Discharge a patient and generate bill</span>
+<span class="kw">DELIMITER</span> $$
+<span class="kw">CREATE PROCEDURE</span> discharge_patient(
+    <span class="kw">IN</span> p_admission_id <span class="fn">INT</span>,
+    <span class="kw">IN</span> p_discharge_date <span class="fn">DATE</span>
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_patient_id <span class="fn">INT</span>;
+    <span class="kw">DECLARE</span> v_ward_id <span class="fn">INT</span>;
+    <span class="kw">DECLARE</span> v_daily_charge <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>);
+    <span class="kw">DECLARE</span> v_admit_date <span class="fn">DATE</span>;
+    <span class="kw">DECLARE</span> v_days <span class="fn">INT</span>;
+    <span class="kw">DECLARE</span> v_ward_cost <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>);
+    <span class="kw">DECLARE</span> v_treatment_cost <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>);
+    <span class="kw">DECLARE</span> v_medicine_cost <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>);
+
+    <span class="kw">START TRANSACTION</span>;
+
+    <span class="cmt">-- Get admission details</span>
+    <span class="kw">SELECT</span> patient_id, ward_id, admit_date
+    <span class="kw">INTO</span> v_patient_id, v_ward_id, v_admit_date
+    <span class="kw">FROM</span> <span class="tbl">admissions</span> <span class="kw">WHERE</span> admission_id <span class="op">=</span> p_admission_id;
+
+    <span class="cmt">-- Get daily ward charge</span>
+    <span class="kw">SELECT</span> daily_charge <span class="kw">INTO</span> v_daily_charge
+    <span class="kw">FROM</span> <span class="tbl">wards</span> <span class="kw">WHERE</span> ward_id <span class="op">=</span> v_ward_id;
+
+    <span class="cmt">-- Calculate ward cost</span>
+    <span class="kw">SET</span> v_days <span class="op">=</span> <span class="fn">DATEDIFF</span>(p_discharge_date, v_admit_date);
+    <span class="kw">SET</span> v_ward_cost <span class="op">=</span> v_days <span class="op">*</span> v_daily_charge;
+
+    <span class="cmt">-- Calculate treatment costs</span>
+    <span class="kw">SELECT</span> <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(treatment_fee), <span class="num">0</span>) <span class="kw">INTO</span> v_treatment_cost
+    <span class="kw">FROM</span> <span class="tbl">treatments</span> <span class="kw">WHERE</span> patient_id <span class="op">=</span> v_patient_id;
+
+    <span class="cmt">-- Calculate medicine costs</span>
+    <span class="kw">SELECT</span> <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(p.unit_cost), <span class="num">0</span>) <span class="kw">INTO</span> v_medicine_cost
+    <span class="kw">FROM</span> <span class="tbl">prescriptions</span> p
+    <span class="kw">JOIN</span> <span class="tbl">treatments</span> t <span class="kw">ON</span> p.treatment_id <span class="op">=</span> t.treatment_id
+    <span class="kw">WHERE</span> t.patient_id <span class="op">=</span> v_patient_id;
+
+    <span class="cmt">-- Update admission status</span>
+    <span class="kw">UPDATE</span> <span class="tbl">admissions</span>
+    <span class="kw">SET</span> status <span class="op">=</span> <span class="str">'Discharged'</span>, discharge_date <span class="op">=</span> p_discharge_date
+    <span class="kw">WHERE</span> admission_id <span class="op">=</span> p_admission_id;
+
+    <span class="cmt">-- Create bill</span>
+    <span class="kw">INSERT INTO</span> <span class="tbl">bills</span> (patient_id, admission_id, ward_charges, treatment_charges, medicine_charges)
+    <span class="kw">VALUES</span> (v_patient_id, p_admission_id, v_ward_cost, v_treatment_cost, v_medicine_cost);
+
+    <span class="kw">COMMIT</span>;
+    <span class="kw">SELECT</span> <span class="fn">CONCAT</span>(<span class="str">'Patient discharged. Bill generated. Total: UGX '</span>, <span class="fn">FORMAT</span>(v_ward_cost<span class="op">+</span>v_treatment_cost<span class="op">+</span>v_medicine_cost, <span class="num">0</span>)) <span class="kw">AS</span> result;
+<span class="kw">END</span>$$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- TRIGGER: Prevent ward overbooking</span>
+<span class="kw">DELIMITER</span> $$
+<span class="kw">CREATE TRIGGER</span> check_ward_capacity
+<span class="kw">BEFORE INSERT ON</span> <span class="tbl">admissions</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_current_count <span class="fn">INT</span>;
+    <span class="kw">DECLARE</span> v_capacity <span class="fn">INT</span>;
+    <span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">INTO</span> v_current_count <span class="kw">FROM</span> <span class="tbl">admissions</span>
+        <span class="kw">WHERE</span> ward_id <span class="op">=</span> NEW.ward_id <span class="kw">AND</span> status <span class="op">=</span> <span class="str">'Active'</span>;
+    <span class="kw">SELECT</span> capacity <span class="kw">INTO</span> v_capacity <span class="kw">FROM</span> <span class="tbl">wards</span> <span class="kw">WHERE</span> ward_id <span class="op">=</span> NEW.ward_id;
+    <span class="kw">IF</span> v_current_count <span class="op">&gt;=</span> v_capacity <span class="kw">THEN</span>
+        <span class="kw">SIGNAL SQLSTATE</span> <span class="str">'45000'</span>
+        <span class="kw">SET MESSAGE_TEXT</span> <span class="op">=</span> <span class="str">'Ward is at full capacity. Cannot admit more patients.'</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">END</span>$$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Usage examples</span>
+<span class="kw">CALL</span> discharge_patient(<span class="num">15</span>, <span class="fn">CURDATE</span>());
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> active_patients_dashboard <span class="kw">WHERE</span> days_in_ward <span class="op">&gt;</span> <span class="num">7</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> doctor_performance <span class="kw">ORDER BY</span> total_revenue_generated <span class="kw">DESC</span>;</code></pre>
+</div>
+
+<!-- Completion Summary -->
+<h2>Step 7: Project Completion Checklist</h2>
+
+<div class="completion-grid">
+  <div class="completion-card"><span class="score">10</span><span class="label">Tables Designed</span></div>
+  <div class="completion-card"><span class="score">3NF</span><span class="label">Normalization</span></div>
+  <div class="completion-card"><span class="score">20+</span><span class="label">SQL Queries</span></div>
+  <div class="completion-card"><span class="score">2</span><span class="label">Views Created</span></div>
+  <div class="completion-card"><span class="score">1</span><span class="label">Stored Procedure</span></div>
+  <div class="completion-card"><span class="score">1</span><span class="label">Trigger</span></div>
+</div>
+
+<div style="background:linear-gradient(135deg,var(--primary),var(--teal));border-radius:10px;padding:36px;margin:40px 0;color:#fff">
+  <h3 style="font-family:'Playfair Display',serif;color:var(--gold);margin-bottom:16px">🎓 Congratulations — Course Complete!</h3>
+  <p style="color:rgba(255,255,255,.9);margin-bottom:14px">You have successfully completed the <strong>Database Management Systems</strong> complete course by Ayen Geoffrey Alexander. You have covered:</p>
+  <ul style="list-style:none;padding:0;color:rgba(255,255,255,.85)">
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)">✅ Ch 1–3: Database fundamentals, environment, and ANSI-SPARC architecture</li>
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)">✅ Ch 4–5: DBMS functions and client-server architectures</li>
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)">✅ Ch 6: Relational model, Codd's rules, keys, integrity, E-R design</li>
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)">✅ Ch 7–8: Relational algebra and relational calculus</li>
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)">✅ Ch 9: SQL mastery — 50+ queries from basics to window functions</li>
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)">✅ Ch 10: Normalization — UNF through BCNF with full worked examples</li>
+    <li style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)">✅ Ch 11: ACID, transactions, locking, deadlock, WAL recovery</li>
+    <li style="padding:6px 0">✅ Ch 12: Full capstone — Hospital Management System from scratch</li>
+  </ul>
+  <p style="color:rgba(255,255,255,.7);margin-top:16px;margin-bottom:0;font-size:15px"><strong style="color:var(--gold)">Ayen Geoffrey Alexander</strong> · ayengeoffreyalexander5@gmail.com · +256767765070 · Uganda</p>
+</div>
+
+</div><!-- /content -->
+
+<div class="bottom-nav">
+  <a href="../index.html" class="home-btn">🏠 Course Home</a>
+  <a href="../11_TM_ACID/index.html">← Chapter 11</a>
+  <a href="../index.html">🏁 Finish</a>
+</div>
+<footer><strong>Ayen Geoffrey Alexander</strong> · Chapter 12: Capstone — Hospital Management System<br>ayengeoffreyalexander5@gmail.com · +256767765070 · © 2026 All Rights Reserved</footer>
+</div>
+</body>
+</html>

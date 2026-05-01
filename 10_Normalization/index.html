@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 10: Normalization — 1NF to BCNF | Ayen Geoffrey Alexander</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--gold:#f5a623;--teal:#0f3460;--light:#f7f5f2;--border:#e0ddd8;--code-bg:#0d1117;--success:#1a7a4a;--warning:#b45309;--info:#1e40af;--shadow:0 4px 24px rgba(26,26,46,.08);--shadow-lg:0 12px 48px rgba(26,26,46,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Serif 4',Georgia,serif;line-height:1.85;color:var(--primary);background:var(--light);font-size:17px}
+.page-wrapper{max-width:1000px;margin:0 auto;background:#fff;box-shadow:var(--shadow-lg);min-height:100vh}
+header{background:var(--primary);color:#fff;position:relative;overflow:hidden}
+.header-bg{position:absolute;inset:0;background-image:radial-gradient(ellipse at 15% 50%,rgba(233,69,96,.2) 0%,transparent 55%),radial-gradient(ellipse at 85% 20%,rgba(245,166,35,.12) 0%,transparent 45%)}
+.header-inner{position:relative;z-index:2;padding:60px 50px 50px}
+.chapter-badge{display:inline-block;background:var(--accent);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:20px}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:2.5em;font-weight:900;line-height:1.2;margin-bottom:10px}
+.header-sub{color:rgba(255,255,255,.7);font-size:1.05em;font-weight:300;margin-bottom:24px}
+.author-strip{display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.author-av{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-shrink:0}
+.author-name{font-weight:600;color:#fff;font-size:14px}.author-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.breadcrumb{background:var(--teal);padding:12px 50px;display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.breadcrumb a{color:rgba(255,255,255,.8);text-decoration:none}.breadcrumb a:hover{color:var(--gold)}.breadcrumb span{color:var(--gold)}
+.content{padding:50px}
+.objectives{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:8px;padding:32px 36px;margin-bottom:48px}
+.objectives h2{font-family:'Playfair Display',serif;font-size:1em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;border:none;padding:0}
+.objectives ul{list-style:none;padding:0;margin:0}
+.objectives li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.08)}
+.objectives li:last-child{border-bottom:none}.objectives li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:700}
+h2{font-family:'Playfair Display',serif;font-size:1.8em;font-weight:700;color:var(--primary);margin:52px 0 20px;padding-bottom:12px;border-bottom:3px solid var(--accent)}
+h3{font-family:'Playfair Display',serif;font-size:1.25em;color:var(--teal);margin:36px 0 14px;font-weight:700}
+h4{font-family:'Source Serif 4',serif;font-size:1.05em;font-weight:600;color:var(--accent);margin:24px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+p{margin-bottom:18px;color:#2a2a3e}
+.callout{border-radius:6px;padding:22px 26px;margin:28px 0;border-left:5px solid}
+.callout-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.callout.definition{background:#eef3ff;border-color:var(--info)}.callout.definition .callout-title{color:var(--info)}
+.callout.example{background:#f0faf4;border-color:var(--success)}.callout.example .callout-title{color:var(--success)}
+.callout.warning{background:#fffbeb;border-color:var(--warning)}.callout.warning .callout-title{color:var(--warning)}
+.callout.insight{background:#fff0f3;border-color:var(--accent)}.callout.insight .callout-title{color:var(--accent)}
+.table-wrap{overflow-x:auto;margin:24px 0;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{background:var(--primary);color:#fff;padding:12px 16px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.5px}
+tbody td{padding:11px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#f7f5f2}tbody tr:hover{background:#eef3ff}
+td.bad{background:#fff0f3 !important;color:#b91c1c}
+td.good{background:#f0faf4 !important;color:#1a7a4a}
+td.pk{background:#fffbeb !important;font-weight:700;color:#b45309;font-family:'JetBrains Mono',monospace}
+.nf-step{border:2px solid var(--border);border-radius:10px;margin:36px 0;overflow:hidden}
+.nf-header{background:var(--primary);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:16px}
+.nf-badge{background:var(--accent);color:#fff;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;padding:6px 16px;border-radius:4px;flex-shrink:0}
+.nf-title{font-family:'Playfair Display',serif;font-size:1.15em;font-weight:700}
+.nf-body{padding:28px}
+.nf-rule{background:#f0faf4;border:1px solid #bbf7d0;border-radius:6px;padding:16px 20px;margin-bottom:16px;font-size:15px}
+.nf-rule strong{color:var(--success)}
+.arrow-down{text-align:center;font-size:2em;color:var(--accent);margin:8px 0;line-height:1}
+.qa-item{margin-bottom:28px}
+.question-box{background:var(--primary);color:#fff;border-radius:8px 8px 0 0;padding:22px 28px;position:relative}
+.question-number{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.question-text{color:#fff;font-size:1.02em;line-height:1.6}
+.difficulty{position:absolute;right:22px;top:22px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase}
+.diff-easy{background:rgba(26,122,74,.35);color:#4ade80}.diff-medium{background:rgba(180,83,9,.35);color:#fb923c}.diff-hard{background:rgba(233,69,96,.35);color:#f87171}
+.answer-box{background:#f0faf4;border:1px solid #bbf7d0;border-top:none;border-radius:0 0 8px 8px;padding:28px}
+.answer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--success);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;font-weight:600}
+.answer-box p{margin-bottom:12px;font-size:15.5px}
+.answer-box ul,.answer-box ol{margin:12px 0 12px 24px}.answer-box li{margin-bottom:8px;font-size:15px}
+.summary-box{background:linear-gradient(135deg,#f7f5f2,#eef3ff);border:1px solid #d0d8f0;border-radius:8px;padding:32px;margin:40px 0}
+.summary-box h3{color:var(--primary);margin-top:0;font-family:'Playfair Display',serif}
+.summary-box ul{padding-left:20px}.summary-box li{margin-bottom:10px;font-size:15.5px}
+.bottom-nav{background:var(--primary);padding:24px 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.bottom-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid rgba(255,255,255,.15);transition:background .2s}
+.bottom-nav a:hover{background:var(--accent)}.bottom-nav .home-btn{background:var(--accent);border-color:var(--accent)}
+footer{background:#0d0d1a;color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:13px;font-family:'JetBrains Mono',monospace}
+footer strong{color:var(--gold)}
+ul,ol{padding-left:24px;margin-bottom:18px}li{margin-bottom:8px}strong{color:var(--primary);font-weight:600}
+code{font-family:'JetBrains Mono',monospace;background:#f0f0f8;padding:2px 6px;border-radius:3px;font-size:.9em;color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="chapter-badge">Chapter 10</div>
+    <h1>Normalization<br>From 1NF to BCNF</h1>
+    <p class="header-sub">The art and science of designing databases that are clean, efficient, and free of anomalies — step by step, with full worked examples.</p>
+    <div class="author-strip">
+      <div class="author-av">A</div>
+      <div><div class="author-name">Ayen Geoffrey Alexander</div><div class="author-meta">ayengeoffreyalexander5@gmail.com · +256767765070</div></div>
+    </div>
+  </div>
+</header>
+<div class="breadcrumb">
+  <a href="../index.html">🏠 Home</a> › <span>Chapter 10: Normalization</span>
+</div>
+
+<div class="content">
+  <div class="objectives">
+    <h2>🎯 Learning Objectives</h2>
+    <ul>
+      <li>Understand what normalization is and why it is essential for good database design</li>
+      <li>Identify and explain the three database anomalies: insertion, deletion, update</li>
+      <li>Define and apply functional dependencies (FDs) and find candidate keys</li>
+      <li>Normalize a relation from Unnormalized Form (UNF) through 1NF, 2NF, 3NF, and BCNF</li>
+      <li>Decompose relations while preserving data and functional dependencies</li>
+      <li>Understand 4NF (multivalued dependencies) and when normalization should stop</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>10.1 What is Normalization?</h2>
+  <p><strong>Normalization</strong> is a systematic process of organizing a relational database schema to reduce data redundancy and eliminate data anomalies. It was formalized by <strong>E.F. Codd</strong> in 1970–1974 through a series of <em>normal forms</em> — each one more restrictive than the last, each one solving a different class of problem.</p>
+
+  <div class="callout definition">
+    <div class="callout-title">📖 Core Goal</div>
+    <strong>"Every fact in one place, and one place only."</strong> When the same fact is stored in multiple places, any update must be made everywhere simultaneously — and if it isn't, the database becomes inconsistent. Normalization eliminates this by ensuring each piece of information lives in exactly one relation.
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>10.2 The Three Anomalies — Why We Must Normalize</h2>
+  <p>Consider this <strong>unnormalized ENROLLMENT table</strong> used by a poorly-designed university system:</p>
+
+  <div class="table-wrap"><table>
+    <thead>
+      <tr><th>enrollment_id</th><th>student_id</th><th>student_name</th><th>dept_name</th><th>dept_head</th><th>course_id</th><th>course_name</th><th>credits</th><th>grade</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="pk">1001</td><td>S01</td><td>Alice Achola</td><td>Computer Science</td><td>Prof. Okello</td><td>CS101</td><td>Intro to Programming</td><td>3</td><td>A</td></tr>
+      <tr><td class="pk">1002</td><td>S01</td><td>Alice Achola</td><td>Computer Science</td><td>Prof. Okello</td><td>CS201</td><td>Data Structures</td><td>3</td><td>B</td></tr>
+      <tr><td class="pk">1003</td><td>S02</td><td>Brian Opio</td><td>Computer Science</td><td>Prof. Okello</td><td>CS101</td><td>Intro to Programming</td><td>3</td><td>A</td></tr>
+      <tr><td class="pk">1004</td><td>S03</td><td>Cynthia Nanono</td><td>Information Tech</td><td>Dr. Kyobe</td><td>IT101</td><td>Networks Fundamentals</td><td>4</td><td>A</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>This table <strong>looks reasonable</strong> but is fundamentally broken. Here's why:</p>
+
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#b45309">ANOMALY 1</div>
+      <div class="nf-title">Update Anomaly — Inconsistency from Partial Updates</div>
+    </div>
+    <div class="nf-body">
+      <p>Prof. Okello retires and is replaced by Prof. Nakato as head of Computer Science. You must update <strong>every single row</strong> where <code>dept_name = 'Computer Science'</code>. If you miss even ONE row (perhaps 3,000 out of 3,001 enrollment records), the database now has two different dept_heads for Computer Science — it is inconsistent, and no one can trust it.</p>
+      <p><strong>Root cause:</strong> The fact "Computer Science is headed by Prof. Okello" is stored once per enrollment record — potentially thousands of times.</p>
+    </div>
+  </div>
+
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#1e40af">ANOMALY 2</div>
+      <div class="nf-title">Insertion Anomaly — Cannot Record Valid Facts</div>
+    </div>
+    <div class="nf-body">
+      <p>A new course <strong>CS401: Artificial Intelligence</strong> has been created and approved, but no student has enrolled in it yet. Can you add it to this table? <strong>No!</strong> Because every row requires an enrollment_id, student_id, and grade. You cannot record the existence of a course without an enrollment. Information about real-world entities is trapped behind the requirement for enrollments.</p>
+      <p><strong>Root cause:</strong> Course data is mixed with enrollment data in the same relation.</p>
+    </div>
+  </div>
+
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#b91c1c">ANOMALY 3</div>
+      <div class="nf-title">Deletion Anomaly — Losing Valid Facts</div>
+    </div>
+    <div class="nf-body">
+      <p>Cynthia Nanono (S03) drops out of the university. You delete enrollment_id 1004 — the only row for Cynthia, and also the only row for the IT101 course. By deleting Cynthia's enrollment, you have accidentally <strong>deleted all information about the IT101 course</strong> and about the Information Technology department's head. Real facts about courses and departments disappear when enrollment records are deleted.</p>
+      <p><strong>Root cause:</strong> Unrelated facts (about students, courses, departments) are all stored in the same relation, creating accidental dependencies between them.</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>10.3 Functional Dependencies — The Foundation</h2>
+
+  <div class="callout definition">
+    <div class="callout-title">📖 Functional Dependency (FD)</div>
+    A functional dependency <strong>X → Y</strong> (read: "X functionally determines Y") means that for any two tuples in the relation, if they have the same value for X, they must have the same value for Y.<br><br>
+    <strong>Example:</strong> <code>student_id → student_name</code> means: knowing a student_id, you can always determine exactly one student_name. Two students cannot share the same student_id but have different names.
+  </div>
+
+  <h3>10.3.1 Types of Functional Dependencies</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Type</th><th>Notation</th><th>Meaning</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Full FD</strong></td><td>AB → C</td><td>C depends on the entire composite key AB, not just A or B alone</td><td>{student_id, course_id} → grade</td></tr>
+      <tr><td><strong>Partial FD</strong></td><td>AB → C, and A → C</td><td>C depends on part of the composite key (only A)</td><td>{student_id, course_id} → student_name (only depends on student_id)</td></tr>
+      <tr><td><strong>Transitive FD</strong></td><td>A → B → C</td><td>C depends on A through an intermediate non-key attribute B</td><td>student_id → dept_id → dept_head</td></tr>
+      <tr><td><strong>Trivial FD</strong></td><td>AB → A</td><td>The determinant contains the dependent — always true</td><td>{student_id, course_id} → student_id</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>10.3.2 Identifying Candidate Keys</h3>
+  <p>A <strong>candidate key</strong> is a minimal set of attributes that functionally determines all other attributes. "Minimal" means removing any attribute would break the determination.</p>
+  <p>From our enrollment table, the FDs are:</p>
+  <ul>
+    <li><code>student_id → student_name, dept_name</code></li>
+    <li><code>dept_name → dept_head</code></li>
+    <li><code>course_id → course_name, credits</code></li>
+    <li><code>{student_id, course_id} → grade, enrollment_id</code></li>
+  </ul>
+  <p>The <strong>candidate key</strong> is <code>{student_id, course_id}</code> — together they uniquely identify an enrollment. But notice: student_name and dept_name only depend on student_id (partial dependency), and dept_head depends on dept_name (transitive dependency) — these are the problems we'll fix.</p>
+
+  <!-- NORMALIZATION STEPS -->
+  <h2>10.4 Step-by-Step Normalization: The Complete Journey</h2>
+
+  <!-- UNF -->
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#555">UNF</div>
+      <div class="nf-title">Unnormalized Form — Raw, Unstructured Data</div>
+    </div>
+    <div class="nf-body">
+      <p>A relation is in UNF (Unnormalized Form) when it contains <strong>repeating groups</strong> — cells that hold multiple values (arrays, lists, or nested tables).</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>student_id</th><th>student_name</th><th>courses_enrolled (REPEATING GROUP)</th></tr></thead>
+        <tbody>
+          <tr><td>S01</td><td>Alice Achola</td><td class="bad">CS101:A, CS201:B, MATH101:C</td></tr>
+          <tr><td>S02</td><td>Brian Opio</td><td class="bad">CS101:A, PHYS101:B</td></tr>
+        </tbody>
+      </table></div>
+      <p>The <code>courses_enrolled</code> column holds multiple values — this violates the relational model entirely. You cannot query "all students in CS101" without parsing strings.</p>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- 1NF -->
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#1e40af">1NF</div>
+      <div class="nf-title">First Normal Form — Atomic Values</div>
+    </div>
+    <div class="nf-body">
+      <div class="nf-rule">
+        <strong>Rule:</strong> A relation is in 1NF if and only if every attribute contains only atomic (indivisible) values, and there are no repeating groups. Each cell must hold exactly one value.
+      </div>
+      <p><strong>To achieve 1NF from UNF:</strong> Flatten the repeating group by creating one row per value in the repeating group.</p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>student_id</th><th>student_name</th><th>dept_name</th><th>dept_head</th><th>course_id</th><th>course_name</th><th>credits</th><th>grade</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">S01</td><td>Alice Achola</td><td>Computer Science</td><td>Prof. Okello</td><td class="pk">CS101</td><td>Intro to Programming</td><td>3</td><td>A</td></tr>
+          <tr><td class="pk">S01</td><td>Alice Achola</td><td>Computer Science</td><td>Prof. Okello</td><td class="pk">CS201</td><td>Data Structures</td><td>3</td><td>B</td></tr>
+          <tr><td class="pk">S02</td><td>Brian Opio</td><td>Computer Science</td><td>Prof. Okello</td><td class="pk">CS101</td><td>Intro to Programming</td><td>3</td><td>A</td></tr>
+          <tr><td class="pk">S03</td><td>Cynthia Nanono</td><td>Information Tech</td><td>Dr. Kyobe</td><td class="pk">IT101</td><td>Networks Fundamentals</td><td>4</td><td>A</td></tr>
+        </tbody>
+      </table></div>
+      <p>PK = <code>{student_id, course_id}</code> (underlined conceptually). All values are now atomic. <strong>But</strong> — the three anomalies still exist! 1NF alone is not enough.</p>
+      <p><strong>Violations still present:</strong></p>
+      <ul>
+        <li>student_name depends only on student_id — <strong>partial dependency</strong></li>
+        <li>dept_head depends on dept_name, not the primary key — <strong>transitive dependency</strong></li>
+        <li>course_name, credits depend only on course_id — <strong>partial dependency</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- 2NF -->
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#0f3460">2NF</div>
+      <div class="nf-title">Second Normal Form — No Partial Dependencies</div>
+    </div>
+    <div class="nf-body">
+      <div class="nf-rule">
+        <strong>Rule:</strong> A relation is in 2NF if it is in 1NF AND every non-key attribute is <em>fully functionally dependent</em> on the entire primary key. No non-key attribute may depend on only part of a composite primary key.
+      </div>
+      <p><strong>Note:</strong> 2NF is only relevant when there is a <em>composite primary key</em>. If the PK is a single attribute, 1NF → 2NF is automatic.</p>
+
+      <p><strong>Identified Partial Dependencies (violations):</strong></p>
+      <ul>
+        <li><code>student_id → student_name, dept_name</code> (should depend on full key {student_id, course_id})</li>
+        <li><code>course_id → course_name, credits</code> (should depend on full key)</li>
+        <li><code>{student_id, course_id} → grade</code> ✅ (correct — full dependency)</li>
+      </ul>
+
+      <p><strong>Fix: Decompose into separate relations, one per determinant:</strong></p>
+
+      <h4>STUDENTS Table (student_id is PK)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>student_id (PK)</th><th>student_name</th><th>dept_name</th><th>dept_head</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">S01</td><td>Alice Achola</td><td>Computer Science</td><td class="bad">Prof. Okello</td></tr>
+          <tr><td class="pk">S02</td><td>Brian Opio</td><td>Computer Science</td><td class="bad">Prof. Okello</td></tr>
+          <tr><td class="pk">S03</td><td>Cynthia Nanono</td><td>Information Tech</td><td class="bad">Dr. Kyobe</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>COURSES Table (course_id is PK)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>course_id (PK)</th><th>course_name</th><th>credits</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">CS101</td><td>Intro to Programming</td><td>3</td></tr>
+          <tr><td class="pk">CS201</td><td>Data Structures</td><td>3</td></tr>
+          <tr><td class="pk">IT101</td><td>Networks Fundamentals</td><td>4</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>ENROLLMENTS Table ({student_id, course_id} is PK)</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>student_id (PK)</th><th>course_id (PK)</th><th>grade</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">S01</td><td class="pk">CS101</td><td>A</td></tr>
+          <tr><td class="pk">S01</td><td class="pk">CS201</td><td>B</td></tr>
+          <tr><td class="pk">S02</td><td class="pk">CS101</td><td>A</td></tr>
+          <tr><td class="pk">S03</td><td class="pk">IT101</td><td>A</td></tr>
+        </tbody>
+      </table></div>
+
+      <p>Partial dependencies eliminated. COURSES and ENROLLMENTS are now in 2NF ✅. But STUDENTS still has a problem: <code>dept_name → dept_head</code> — dept_head depends on dept_name, not on student_id. This is a <strong>transitive dependency</strong>.</p>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- 3NF -->
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#1a7a4a">3NF</div>
+      <div class="nf-title">Third Normal Form — No Transitive Dependencies</div>
+    </div>
+    <div class="nf-body">
+      <div class="nf-rule">
+        <strong>Rule:</strong> A relation is in 3NF if it is in 2NF AND no non-key attribute is transitively dependent on the primary key. In other words: non-key attributes must depend on <em>nothing but the key, the whole key, and nothing but the key</em>.
+      </div>
+
+      <p><strong>Transitive dependency in STUDENTS:</strong></p>
+      <p><code>student_id → dept_name → dept_head</code></p>
+      <p><code>dept_head</code> is not a fact about students — it's a fact about departments. When stored in STUDENTS, it creates the update anomaly (changing a dept head requires updating all student records).</p>
+
+      <p><strong>Fix: Extract the transitive dependency into its own relation:</strong></p>
+
+      <h4>STUDENTS Table — 3NF ✅</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>student_id (PK)</th><th>student_name</th><th>dept_name (FK)</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">S01</td><td>Alice Achola</td><td>Computer Science</td></tr>
+          <tr><td class="pk">S02</td><td>Brian Opio</td><td>Computer Science</td></tr>
+          <tr><td class="pk">S03</td><td>Cynthia Nanono</td><td>Information Tech</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>DEPARTMENTS Table — New, 3NF ✅</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>dept_name (PK)</th><th>dept_head</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">Computer Science</td><td class="good">Prof. Okello</td></tr>
+          <tr><td class="pk">Information Tech</td><td class="good">Dr. Kyobe</td></tr>
+        </tbody>
+      </table></div>
+
+      <p><strong>All three anomalies are now resolved:</strong></p>
+      <ul>
+        <li>✅ <strong>Update anomaly:</strong> Change Prof. Okello → Prof. Nakato in ONE row in DEPARTMENTS. Done.</li>
+        <li>✅ <strong>Insertion anomaly:</strong> Add course CS401 to COURSES without any enrollment.</li>
+        <li>✅ <strong>Deletion anomaly:</strong> Delete Cynthia's enrollment row — IT101 still exists in COURSES, Information Tech still exists in DEPARTMENTS.</li>
+      </ul>
+
+      <h4>Final 3NF Schema — Complete</h4>
+      <ul>
+        <li><strong>DEPARTMENTS</strong>(dept_name PK, dept_head)</li>
+        <li><strong>STUDENTS</strong>(student_id PK, student_name, dept_name FK)</li>
+        <li><strong>COURSES</strong>(course_id PK, course_name, credits)</li>
+        <li><strong>ENROLLMENTS</strong>(student_id PK FK, course_id PK FK, grade)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <!-- BCNF -->
+  <div class="nf-step">
+    <div class="nf-header">
+      <div class="nf-badge" style="background:#e94560">BCNF</div>
+      <div class="nf-title">Boyce-Codd Normal Form — The Strongest Practical Form</div>
+    </div>
+    <div class="nf-body">
+      <div class="nf-rule">
+        <strong>Rule:</strong> A relation is in BCNF if for every non-trivial FD X → Y, X must be a <em>superkey</em> of the relation. Equivalently: every determinant must be a candidate key.
+      </div>
+      <p>BCNF is a stricter version of 3NF. In 3NF, a non-key attribute can determine another non-key attribute <em>if</em> it's part of a candidate key. BCNF removes even this exception.</p>
+
+      <h4>Classic BCNF Violation Example</h4>
+      <p>Consider a COURSE_ADVISOR table where students can have multiple advisors, and each advisor advises only one course:</p>
+
+      <div class="table-wrap"><table>
+        <thead><tr><th>student_id (PK)</th><th>course_id (PK)</th><th>advisor</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">S01</td><td class="pk">CS101</td><td>Dr. Nakato</td></tr>
+          <tr><td class="pk">S01</td><td class="pk">CS201</td><td>Prof. Okello</td></tr>
+          <tr><td class="pk">S02</td><td class="pk">CS101</td><td>Dr. Nakato</td></tr>
+        </tbody>
+      </table></div>
+
+      <p><strong>FDs present:</strong></p>
+      <ul>
+        <li><code>{student_id, course_id} → advisor</code> (the primary key determines advisor) ✅</li>
+        <li><code>advisor → course_id</code> (each advisor advises only ONE course) ⚠️</li>
+      </ul>
+
+      <p>The second FD means <code>advisor</code> determines <code>course_id</code>, but <code>advisor</code> is NOT a superkey — it's a violation of BCNF. (In 3NF this is allowed because advisor is part of the PK.)</p>
+
+      <p><strong>Decompose to achieve BCNF:</strong></p>
+
+      <h4>ADVISOR_COURSE (advisor PK, course_id) ✅</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>advisor (PK)</th><th>course_id</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">Dr. Nakato</td><td>CS101</td></tr>
+          <tr><td class="pk">Prof. Okello</td><td>CS201</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>STUDENT_ADVISOR (student_id, advisor as PK) ✅</h4>
+      <div class="table-wrap"><table>
+        <thead><tr><th>student_id (PK)</th><th>advisor (PK, FK)</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">S01</td><td class="pk">Dr. Nakato</td></tr>
+          <tr><td class="pk">S01</td><td class="pk">Prof. Okello</td></tr>
+          <tr><td class="pk">S02</td><td class="pk">Dr. Nakato</td></tr>
+        </tbody>
+      </table></div>
+
+      <p>Every determinant is now a superkey. BCNF achieved. Note: BCNF decomposition may sometimes lose FD preservation — this is the trade-off between BCNF and 3NF.</p>
+    </div>
+  </div>
+
+  <!-- Normal Forms Summary -->
+  <h2>10.5 Normal Forms at a Glance</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Normal Form</th><th>Requirement</th><th>Problem Solved</th><th>Key Test</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1NF</strong></td><td>Atomic values, no repeating groups, has a PK</td><td>Non-relational structure</td><td>Does each cell have ONE value?</td></tr>
+      <tr><td><strong>2NF</strong></td><td>In 1NF + no partial dependencies on composite PK</td><td>Partial dependency anomalies</td><td>Does any non-key attr depend on part of the PK?</td></tr>
+      <tr><td><strong>3NF</strong></td><td>In 2NF + no transitive dependencies</td><td>Transitive dependency anomalies</td><td>Does any non-key attr determine another non-key attr?</td></tr>
+      <tr><td><strong>BCNF</strong></td><td>In 3NF + every determinant is a superkey</td><td>Remaining anomalies in 3NF with overlapping candidate keys</td><td>Is every non-trivial FD determinant a superkey?</td></tr>
+      <tr><td><strong>4NF</strong></td><td>In BCNF + no multivalued dependencies</td><td>Independent multivalued facts stored together</td><td>Are there MVDs unrelated to the key?</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- Q&A -->
+  <h2>📝 Normalization Practice Questions</h2>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 1</div>
+      <span class="difficulty diff-easy">Easy</span>
+      <div class="question-text">A table LIBRARY_BOOKS has columns: (ISBN, title, author, genre, publisher, publisher_address, borrowed_by_student_id, student_name). Identify all functional dependencies and find the candidate key.</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Functional Dependencies:</strong></p>
+      <ul>
+        <li><code>ISBN → title, author, genre, publisher</code></li>
+        <li><code>publisher → publisher_address</code></li>
+        <li><code>borrowed_by_student_id → student_name</code></li>
+      </ul>
+      <p><strong>Candidate Key:</strong> <code>{ISBN, borrowed_by_student_id}</code> — together they identify one borrowing event (a book can be borrowed by different students over time, and a student can borrow multiple books).</p>
+      <p><strong>Issues:</strong></p>
+      <ul>
+        <li><code>title, author, genre, publisher</code> depend only on <code>ISBN</code> — partial dependency (violates 2NF)</li>
+        <li><code>student_name</code> depends only on <code>borrowed_by_student_id</code> — partial dependency (violates 2NF)</li>
+        <li><code>publisher_address</code> depends on <code>publisher</code>, not directly on the PK — transitive dependency (violates 3NF)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 2</div>
+      <span class="difficulty diff-medium">Medium</span>
+      <div class="question-text">Normalize the LIBRARY_BOOKS table from Question 1 to 3NF. Show all resulting tables with their primary keys and foreign keys.</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Step 1 → 1NF:</strong> Assume all values are already atomic. PK = {ISBN, borrowed_by_student_id}.</p>
+      <p><strong>Step 2 → 2NF:</strong> Remove partial dependencies:</p>
+      <ul>
+        <li><strong>BOOKS</strong>(<u>ISBN</u>, title, author, genre, publisher)</li>
+        <li><strong>STUDENTS</strong>(<u>student_id</u>, student_name)</li>
+        <li><strong>BORROWINGS</strong>(<u>ISBN FK, student_id FK</u>, borrow_date, return_date)</li>
+      </ul>
+      <p><strong>Step 3 → 3NF:</strong> Remove transitive dependency (publisher → publisher_address) from BOOKS:</p>
+      <ul>
+        <li><strong>PUBLISHERS</strong>(<u>publisher_name</u>, publisher_address)</li>
+        <li><strong>BOOKS</strong>(<u>ISBN</u>, title, author, genre, publisher_name FK)</li>
+        <li><strong>STUDENTS</strong>(<u>student_id</u>, student_name)</li>
+        <li><strong>BORROWINGS</strong>(<u>ISBN FK, student_id FK</u>, borrow_date, return_date)</li>
+      </ul>
+      <p>All four tables are now in 3NF. No anomalies remain. Each fact is stored in exactly one place.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 3</div>
+      <span class="difficulty diff-hard">Hard</span>
+      <div class="question-text">The following relation TEACHES(teacher_id, subject, classroom) has these FDs: {teacher_id, subject} → classroom, and classroom → subject. Is this relation in 3NF? Is it in BCNF? If not, decompose to BCNF.</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Candidate Keys:</strong></p>
+      <ul>
+        <li><code>{teacher_id, subject}</code>: determines classroom ✅</li>
+        <li><code>{teacher_id, classroom}</code>: since classroom → subject, teacher_id + classroom determines subject. So this is also a candidate key ✅</li>
+      </ul>
+      <p>There are <strong>two candidate keys</strong>: {teacher_id, subject} and {teacher_id, classroom}.</p>
+      <p><strong>Is it in 3NF?</strong> YES — every non-trivial FD either has a superkey as its determinant, or its dependent is part of some candidate key. (classroom → subject: classroom is not a superkey, but subject is part of the candidate key {teacher_id, subject} — 3NF allows this.)</p>
+      <p><strong>Is it in BCNF?</strong> <strong>NO!</strong> The FD <code>classroom → subject</code> has classroom as the determinant, but classroom alone is NOT a superkey. BCNF requires ALL determinants to be superkeys.</p>
+      <p><strong>BCNF Decomposition:</strong></p>
+      <ul>
+        <li><strong>CLASSROOM_SUBJECT</strong>(<u>classroom</u>, subject) — captures classroom → subject</li>
+        <li><strong>TEACHER_CLASSROOM</strong>(<u>teacher_id, classroom</u>) — captures which teacher uses which classroom</li>
+      </ul>
+      <p>Both relations are now in BCNF. Note: we've lost the FD <code>{teacher_id, subject} → classroom</code> — it cannot be verified without joining. This is the known trade-off: <em>BCNF may not preserve all FDs</em>.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 4</div>
+      <span class="difficulty diff-medium">Medium</span>
+      <div class="question-text">Is denormalization ever justified? Give a real-world scenario where deliberately breaking normalization rules is the right engineering decision.</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Yes — denormalization is sometimes the right choice.</strong> Normalization optimises for write performance and data integrity. But it can harm read performance because retrieving complete information requires joining multiple tables. For read-heavy systems, this overhead can be significant.</p>
+      <p><strong>Real-world scenario: University Dashboard Analytics</strong></p>
+      <p>The registrar's office generates a daily report showing: student name, department, all their courses, lecturers, marks, and fees status. In a fully normalized 3NF schema, this requires joining 6 tables (students, departments, enrollments, courses, lecturers, fees) — potentially taking 3–5 seconds for 50,000 students.</p>
+      <p><strong>Denormalization solution:</strong> Create a pre-computed summary table <code>student_report_cache</code> that stores all this data in one denormalized table, refreshed nightly. The dashboard reads from this table — sub-second query times.</p>
+      <p><strong>Acceptable trade-offs:</strong></p>
+      <ul>
+        <li>Data might be up to 24 hours stale — acceptable for a nightly report</li>
+        <li>Updates to student names or grades require refreshing the cache</li>
+        <li>The source-of-truth data remains normalized — only the cache is denormalized</li>
+      </ul>
+      <p><strong>Other valid denormalization use cases:</strong> data warehouses, OLAP systems, read replicas, search index tables, cached API responses.</p>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <h3>📚 Chapter 10 Summary</h3>
+    <ul>
+      <li><strong>Normalization</strong> is the process of structuring relations to eliminate data redundancy and prevent anomalies.</li>
+      <li>The <strong>three anomalies</strong> (update, insertion, deletion) all arise from storing unrelated facts in the same relation.</li>
+      <li><strong>Functional dependencies</strong> (X → Y) capture which attributes determine others — the foundation of all normalization theory.</li>
+      <li><strong>1NF:</strong> Atomic values, no repeating groups. Every cell holds one value.</li>
+      <li><strong>2NF:</strong> 1NF + no partial dependencies. Non-key attributes depend on the WHOLE composite key.</li>
+      <li><strong>3NF:</strong> 2NF + no transitive dependencies. Non-key attributes depend on nothing but the key.</li>
+      <li><strong>BCNF:</strong> Every determinant of every non-trivial FD must be a superkey. Stricter than 3NF; may not preserve all FDs.</li>
+      <li><strong>Denormalization</strong> is a deliberate, justified performance optimization — only applied to read replicas or caches, never to the source of truth.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <a href="../index.html" class="home-btn">🏠 Home</a>
+  <a href="../09_SQL_Fundamentals/index.html">← Chapter 9</a>
+  <a href="../11_TM_ACID/index.html">Chapter 11 →</a>
+</div>
+<footer><strong>Ayen Geoffrey Alexander</strong> · Chapter 10: Normalization — 1NF to BCNF<br>ayengeoffreyalexander5@gmail.com · +256767765070 · © 2026 All Rights Reserved</footer>
+</div>
+</body>
+</html>

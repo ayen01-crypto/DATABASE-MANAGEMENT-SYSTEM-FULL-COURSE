@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 11: Transaction Management & ACID | Ayen Geoffrey Alexander</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--gold:#f5a623;--teal:#0f3460;--light:#f7f5f2;--border:#e0ddd8;--code-bg:#0d1117;--success:#1a7a4a;--warning:#b45309;--info:#1e40af;--shadow:0 4px 24px rgba(26,26,46,.08);--shadow-lg:0 12px 48px rgba(26,26,46,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Serif 4',Georgia,serif;line-height:1.85;color:var(--primary);background:var(--light);font-size:17px}
+.page-wrapper{max-width:1000px;margin:0 auto;background:#fff;box-shadow:var(--shadow-lg);min-height:100vh}
+header{background:var(--primary);color:#fff;position:relative;overflow:hidden}
+.header-bg{position:absolute;inset:0;background-image:radial-gradient(ellipse at 15% 50%,rgba(233,69,96,.2) 0%,transparent 55%),radial-gradient(ellipse at 85% 20%,rgba(245,166,35,.12) 0%,transparent 45%)}
+.header-inner{position:relative;z-index:2;padding:60px 50px 50px}
+.chapter-badge{display:inline-block;background:var(--accent);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:20px}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:2.5em;font-weight:900;line-height:1.2;margin-bottom:10px}
+.header-sub{color:rgba(255,255,255,.7);font-size:1.05em;font-weight:300;margin-bottom:24px}
+.author-strip{display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.author-av{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-shrink:0}
+.author-name{font-weight:600;color:#fff;font-size:14px}.author-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.breadcrumb{background:var(--teal);padding:12px 50px;display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.breadcrumb a{color:rgba(255,255,255,.8);text-decoration:none}.breadcrumb a:hover{color:var(--gold)}.breadcrumb span{color:var(--gold)}
+.content{padding:50px}
+.objectives{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:8px;padding:32px 36px;margin-bottom:48px}
+.objectives h2{font-family:'Playfair Display',serif;font-size:1em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;border:none;padding:0}
+.objectives ul{list-style:none;padding:0;margin:0}
+.objectives li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.08)}
+.objectives li:last-child{border-bottom:none}.objectives li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:700}
+h2{font-family:'Playfair Display',serif;font-size:1.8em;font-weight:700;color:var(--primary);margin:52px 0 20px;padding-bottom:12px;border-bottom:3px solid var(--accent)}
+h3{font-family:'Playfair Display',serif;font-size:1.25em;color:var(--teal);margin:36px 0 14px;font-weight:700}
+p{margin-bottom:18px;color:#2a2a3e}
+.callout{border-radius:6px;padding:22px 26px;margin:28px 0;border-left:5px solid}
+.callout-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.callout.definition{background:#eef3ff;border-color:var(--info)}.callout.definition .callout-title{color:var(--info)}
+.callout.example{background:#f0faf4;border-color:var(--success)}.callout.example .callout-title{color:var(--success)}
+.callout.warning{background:#fffbeb;border-color:var(--warning)}.callout.warning .callout-title{color:var(--warning)}
+.callout.insight{background:#fff0f3;border-color:var(--accent)}.callout.insight .callout-title{color:var(--accent)}
+.acid-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:32px 0}
+@media(max-width:600px){.acid-grid{grid-template-columns:1fr}}
+.acid-card{border-radius:10px;padding:28px;border:2px solid;position:relative}
+.acid-letter{font-family:'Playfair Display',serif;font-size:3.5em;font-weight:900;position:absolute;top:16px;right:20px;opacity:.12;line-height:1}
+.acid-card h3{font-size:1.1em;margin:0 0 10px;font-family:'Playfair Display',serif}
+.acid-card p{font-size:14.5px;margin:0;line-height:1.65}
+.table-wrap{overflow-x:auto;margin:24px 0;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{background:var(--primary);color:#fff;padding:14px 18px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+tbody td{padding:13px 18px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#f7f5f2}tbody tr:hover{background:#eef3ff}
+.code-block{background:var(--code-bg);border-radius:8px;margin:24px 0;overflow:hidden}
+.code-header{background:#161b22;padding:10px 18px;display:flex;align-items:center;justify-content:space-between}
+.code-lang{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px}
+.code-dots{display:flex;gap:6px}.code-dot{width:12px;height:12px;border-radius:50%}
+.code-dot:nth-child(1){background:#ff5f57}.code-dot:nth-child(2){background:#febc2e}.code-dot:nth-child(3){background:#28c840}
+pre{padding:24px;overflow-x:auto;margin:0;line-height:1.7}
+pre code{font-family:'JetBrains Mono',monospace;font-size:14px;color:#e6edf3}
+.kw{color:#ff7b72;font-weight:600}.fn{color:#d2a8ff}.str{color:#a5d6ff}.num{color:#79c0ff}.cmt{color:#8b949e;font-style:italic}.tbl{color:#ffa657}
+.timeline{position:relative;padding-left:32px;margin:28px 0}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-event{position:relative;margin-bottom:20px;padding:16px 20px;background:#f9f8f6;border-radius:6px;border:1px solid var(--border)}
+.tl-event::before{content:'';position:absolute;left:-28px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid white;box-shadow:0 0 0 2px var(--accent)}
+.tl-event.commit::before{background:var(--success)}
+.tl-event.rollback::before{background:var(--warning)}
+.tl-event.crash::before{background:#b91c1c}
+.tl-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:6px;font-weight:600}
+.tl-event.commit .tl-time{color:var(--success)}
+.tl-event.rollback .tl-time{color:var(--warning)}
+.tl-event.crash .tl-time{color:#b91c1c}
+.qa-item{margin-bottom:28px}
+.question-box{background:var(--primary);color:#fff;border-radius:8px 8px 0 0;padding:22px 28px;position:relative}
+.question-number{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.question-text{color:#fff;font-size:1.02em;line-height:1.6}
+.difficulty{position:absolute;right:22px;top:22px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase}
+.diff-easy{background:rgba(26,122,74,.35);color:#4ade80}.diff-medium{background:rgba(180,83,9,.35);color:#fb923c}.diff-hard{background:rgba(233,69,96,.35);color:#f87171}
+.answer-box{background:#f0faf4;border:1px solid #bbf7d0;border-top:none;border-radius:0 0 8px 8px;padding:28px}
+.answer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--success);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;font-weight:600}
+.answer-box p{margin-bottom:12px;font-size:15.5px}
+.answer-box ul,.answer-box ol{margin:12px 0 12px 24px}.answer-box li{margin-bottom:8px;font-size:15px}
+.summary-box{background:linear-gradient(135deg,#f7f5f2,#eef3ff);border:1px solid #d0d8f0;border-radius:8px;padding:32px;margin:40px 0}
+.summary-box h3{color:var(--primary);margin-top:0;font-family:'Playfair Display',serif}
+.summary-box ul{padding-left:20px}.summary-box li{margin-bottom:10px;font-size:15.5px}
+.bottom-nav{background:var(--primary);padding:24px 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.bottom-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid rgba(255,255,255,.15);transition:background .2s}
+.bottom-nav a:hover{background:var(--accent)}.bottom-nav .home-btn{background:var(--accent);border-color:var(--accent)}
+footer{background:#0d0d1a;color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:13px;font-family:'JetBrains Mono',monospace}
+footer strong{color:var(--gold)}
+ul,ol{padding-left:24px;margin-bottom:18px}li{margin-bottom:8px}strong{color:var(--primary);font-weight:600}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="chapter-badge">Chapter 11</div>
+    <h1>Transaction Management<br>&amp; ACID Properties</h1>
+    <p class="header-sub">Understanding what makes databases reliable, consistent, and trustworthy — even in the face of crashes, concurrent users, and hardware failures.</p>
+    <div class="author-strip">
+      <div class="author-av">A</div>
+      <div><div class="author-name">Ayen Geoffrey Alexander</div><div class="author-meta">ayengeoffreyalexander5@gmail.com · +256767765070</div></div>
+    </div>
+  </div>
+</header>
+<div class="breadcrumb">
+  <a href="../index.html">🏠 Home</a> › <span>Chapter 11: Transaction Management &amp; ACID</span>
+</div>
+
+<div class="content">
+  <div class="objectives">
+    <h2>🎯 Learning Objectives</h2>
+    <ul>
+      <li>Define a database transaction and explain its lifecycle (states)</li>
+      <li>Understand and apply all four ACID properties with real examples</li>
+      <li>Identify concurrency problems (dirty read, lost update, phantom read) and their solutions</li>
+      <li>Understand locking protocols: shared, exclusive, and Two-Phase Locking (2PL)</li>
+      <li>Explain deadlock — how it arises and how it is detected and resolved</li>
+      <li>Understand Write-Ahead Logging (WAL) and crash recovery procedures</li>
+      <li>Know the four SQL isolation levels and their trade-offs</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>11.1 What is a Transaction?</h2>
+
+  <div class="callout definition">
+    <div class="callout-title">📖 Transaction Defined</div>
+    A <strong>transaction</strong> is a logical unit of work — a sequence of one or more database operations (reads and writes) that must be executed <em>completely</em> or <em>not at all</em>. It is the atomic unit of database processing.
+  </div>
+
+  <p>The classic example is a bank transfer. Transferring UGX 500,000 from Alice's account to Brian's account requires two operations:</p>
+  <ol>
+    <li>Deduct 500,000 from Alice's balance</li>
+    <li>Add 500,000 to Brian's balance</li>
+  </ol>
+  <p>If the system crashes after step 1 but before step 2, Alice has lost 500,000 and Brian has gained nothing. The money has simply vanished. This is catastrophic. A transaction groups both operations together — if any step fails, <em>all steps are undone</em>.</p>
+
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Bank Transfer Transaction</div></div>
+    <pre><code><span class="kw">START TRANSACTION</span>;
+
+<span class="cmt">-- Step 1: Deduct from Alice</span>
+<span class="kw">UPDATE</span> <span class="tbl">accounts</span>
+<span class="kw">SET</span> balance <span class="op">=</span> balance <span class="op">-</span> <span class="num">500000</span>
+<span class="kw">WHERE</span> account_id <span class="op">=</span> <span class="str">'ALICE001'</span>;
+
+<span class="cmt">-- Step 2: Credit to Brian</span>
+<span class="kw">UPDATE</span> <span class="tbl">accounts</span>
+<span class="kw">SET</span> balance <span class="op">=</span> balance <span class="op">+</span> <span class="num">500000</span>
+<span class="kw">WHERE</span> account_id <span class="op">=</span> <span class="str">'BRIAN002'</span>;
+
+<span class="cmt">-- Step 3: Log the transfer</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">transfer_log</span> (from_acct, to_acct, amount, txn_time)
+<span class="kw">VALUES</span> (<span class="str">'ALICE001'</span>, <span class="str">'BRIAN002'</span>, <span class="num">500000</span>, <span class="fn">NOW</span>());
+
+<span class="cmt">-- If all steps succeeded: make permanent</span>
+<span class="kw">COMMIT</span>;
+
+<span class="cmt">-- If ANY step failed: undo everything</span>
+<span class="cmt">-- ROLLBACK;</span></code></pre>
+  </div>
+
+  <h3>11.1.1 Transaction States</h3>
+  <!-- State Diagram SVG -->
+  <div style="background:#f9f8f6;border:1px solid var(--border);border-radius:8px;padding:28px;margin:28px 0;overflow-x:auto;text-align:center">
+    <svg viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg" style="min-width:500px;max-width:680px;width:100%">
+      <defs><marker id="sa" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#e94560"/></marker></defs>
+      <!-- States -->
+      <rect x="10" y="65" width="110" height="50" rx="8" fill="#1a1a2e"/><text x="65" y="95" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">ACTIVE</text>
+      <rect x="155" y="65" width="110" height="50" rx="8" fill="#0f3460"/><text x="210" y="95" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">PARTIALLY</text><text x="210" y="108" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-family="JetBrains Mono,monospace" font-size="9">COMMITTED</text>
+      <rect x="300" y="10" width="110" height="50" rx="8" fill="#1a7a4a"/><text x="355" y="40" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">COMMITTED</text>
+      <rect x="300" y="120" width="110" height="50" rx="8" fill="#b91c1c"/><text x="355" y="150" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">FAILED</text>
+      <rect x="500" y="120" width="110" height="50" rx="8" fill="#b45309"/><text x="555" y="150" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">ABORTED</text>
+      <!-- Arrows -->
+      <line x1="120" y1="90" x2="152" y2="90" stroke="#e94560" stroke-width="2" marker-end="url(#sa)"/>
+      <text x="136" y="85" text-anchor="middle" fill="rgba(0,0,0,0.5)" font-family="JetBrains Mono,monospace" font-size="8">execute</text>
+      <line x1="265" y1="78" x2="298" y2="40" stroke="#1a7a4a" stroke-width="2" marker-end="url(#sa)"/>
+      <text x="276" y="56" fill="#1a7a4a" font-family="JetBrains Mono,monospace" font-size="8">COMMIT</text>
+      <line x1="265" y1="102" x2="298" y2="140" stroke="#b91c1c" stroke-width="2" marker-end="url(#sa)"/>
+      <text x="268" y="130" fill="#b91c1c" font-family="JetBrains Mono,monospace" font-size="8">error</text>
+      <line x1="65" y1="115" x2="65" y2="145" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4,3"/><line x1="65" y1="145" x2="300" y2="145" stroke="#b91c1c" stroke-width="2" marker-end="url(#sa)"/>
+      <line x1="410" y1="145" x2="498" y2="145" stroke="#b45309" stroke-width="2" marker-end="url(#sa)"/>
+      <text x="454" y="140" text-anchor="middle" fill="#b45309" font-family="JetBrains Mono,monospace" font-size="8">ROLLBACK</text>
+    </svg>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;margin-top:12px;text-transform:uppercase;letter-spacing:1px">Figure 11.1 — Transaction State Diagram</p>
+  </div>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>State</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Active</strong></td><td>Transaction has started and is executing operations</td></tr>
+      <tr><td><strong>Partially Committed</strong></td><td>Final operation executed; changes still in buffer — not yet on disk</td></tr>
+      <tr><td><strong>Committed</strong></td><td>All changes permanently written to disk. Cannot be undone.</td></tr>
+      <tr><td><strong>Failed</strong></td><td>An error occurred; transaction cannot proceed</td></tr>
+      <tr><td><strong>Aborted</strong></td><td>Rolled back — all changes undone; database restored to pre-transaction state</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>11.2 ACID Properties — The Four Pillars of Reliability</h2>
+  <p>ACID is an acronym describing four guarantees that every reliable transaction system must provide. Coined by Andreas Reuter and Theo Härder in 1983, these properties are what separate production databases from toy systems.</p>
+
+  <div class="acid-grid">
+    <div class="acid-card" style="border-color:#e94560;background:#fff8f9">
+      <div class="acid-letter" style="color:#e94560">A</div>
+      <h3 style="color:#e94560">Atomicity</h3>
+      <p>A transaction is treated as a single, indivisible unit — it either completes entirely (all operations succeed) or has no effect at all (all operations are undone). There is no partial state.</p>
+      <br><p><em>Real example:</em> Fee payment + enrollment confirmation: either BOTH succeed or NEITHER does. The student is never charged without being enrolled.</p>
+    </div>
+    <div class="acid-card" style="border-color:#1e40af;background:#f8f9ff">
+      <div class="acid-letter" style="color:#1e40af">C</div>
+      <h3 style="color:#1e40af">Consistency</h3>
+      <p>A transaction brings the database from one valid state to another valid state. All defined rules — constraints, cascades, triggers — must hold before AND after the transaction.</p>
+      <br><p><em>Real example:</em> After a transfer, the sum of all account balances must remain the same. Money cannot be created or destroyed.</p>
+    </div>
+    <div class="acid-card" style="border-color:#1a7a4a;background:#f8fff9">
+      <div class="acid-letter" style="color:#1a7a4a">I</div>
+      <h3 style="color:#1a7a4a">Isolation</h3>
+      <p>Concurrent transactions execute as if they were serial — each transaction appears to run in isolation, unaware of other transactions running simultaneously.</p>
+      <br><p><em>Real example:</em> Two lecturers updating different students' marks simultaneously should not see each other's intermediate (uncommitted) changes.</p>
+    </div>
+    <div class="acid-card" style="border-color:#b45309;background:#fffbf5">
+      <div class="acid-letter" style="color:#b45309">D</div>
+      <h3 style="color:#b45309">Durability</h3>
+      <p>Once a transaction is committed, its effects are permanent — they survive system failures, power outages, and crashes. Committed data is written to non-volatile storage.</p>
+      <br><p><em>Real example:</em> After a student's enrollment is confirmed (COMMIT), a server crash 1 second later must not lose that enrollment.</p>
+    </div>
+  </div>
+
+  <!-- Deep Dive: Atomicity -->
+  <h3>11.2.1 How Atomicity is Implemented</h3>
+  <p>Atomicity is achieved through the <strong>UNDO log</strong>. Before making any change, the DBMS records the <em>before image</em> (old value) in the log. If the transaction fails or is rolled back:</p>
+  <ol>
+    <li>The DBMS reads the undo log in reverse order</li>
+    <li>Replaces each changed value with its before image</li>
+    <li>The database looks exactly as it did before the transaction started</li>
+  </ol>
+
+  <!-- Deep Dive: Isolation Levels -->
+  <h2>11.3 Isolation Levels — The Consistency-Performance Trade-off</h2>
+  <p>Full isolation (serializability) is expensive — it requires locking everything. The SQL standard defines <strong>four isolation levels</strong> that trade isolation for performance.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Isolation Level</th><th>Dirty Read</th><th>Non-Repeatable Read</th><th>Phantom Read</th><th>Performance</th></tr></thead>
+    <tbody>
+      <tr><td><strong>READ UNCOMMITTED</strong></td><td style="color:#b91c1c;font-weight:600">Possible ❌</td><td style="color:#b91c1c">Possible ❌</td><td style="color:#b91c1c">Possible ❌</td><td>Highest</td></tr>
+      <tr><td><strong>READ COMMITTED</strong></td><td style="color:#1a7a4a;font-weight:600">Prevented ✅</td><td style="color:#b91c1c">Possible ❌</td><td style="color:#b91c1c">Possible ❌</td><td>High</td></tr>
+      <tr><td><strong>REPEATABLE READ</strong></td><td style="color:#1a7a4a">Prevented ✅</td><td style="color:#1a7a4a;font-weight:600">Prevented ✅</td><td style="color:#b91c1c">Possible ❌</td><td>Medium</td></tr>
+      <tr><td><strong>SERIALIZABLE</strong></td><td style="color:#1a7a4a">Prevented ✅</td><td style="color:#1a7a4a">Prevented ✅</td><td style="color:#1a7a4a;font-weight:600">Prevented ✅</td><td>Lowest</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout example">
+    <div class="callout-title">💻 Setting Isolation Level in MySQL</div>
+    <pre style="background:#1a1a2e;color:#e6edf3;padding:14px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px">
+-- Set for current session
+SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Set for next transaction only
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+-- Check current level
+SELECT @@transaction_isolation;
+
+-- MySQL InnoDB default: REPEATABLE READ
+-- PostgreSQL default: READ COMMITTED</pre>
+  </div>
+
+  <!-- Concurrency Problems -->
+  <h2>11.4 Concurrency Problems in Detail</h2>
+
+  <h3>11.4.1 Dirty Read</h3>
+  <p>Transaction T2 reads data written by T1 that has not yet been committed. If T1 subsequently rolls back, T2 has used data that never officially existed.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>T1 (Writing)</th><th>T2 (Reading)</th><th>marks value</th></tr></thead>
+    <tbody>
+      <tr><td>t1</td><td>BEGIN</td><td></td><td>65</td></tr>
+      <tr><td>t2</td><td>UPDATE marks = 80</td><td></td><td>80 (uncommitted)</td></tr>
+      <tr><td>t3</td><td></td><td>SELECT marks → reads 80 ⚠️ DIRTY READ</td><td>80</td></tr>
+      <tr><td>t4</td><td>ROLLBACK ← error!</td><td></td><td>65 (restored)</td></tr>
+      <tr><td>t5</td><td></td><td>Uses 80 for report — WRONG!</td><td>65 (reality)</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Prevention:</strong> READ COMMITTED level or higher.</p>
+
+  <h3>11.4.2 Lost Update (Write-Write Conflict)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>T1 (Lecturer A)</th><th>T2 (Lecturer B)</th><th>marks</th></tr></thead>
+    <tbody>
+      <tr><td>t1</td><td>READ marks → 65</td><td></td><td>65</td></tr>
+      <tr><td>t2</td><td></td><td>READ marks → 65</td><td>65</td></tr>
+      <tr><td>t3</td><td>WRITE marks = 70 (65+5)</td><td></td><td>70</td></tr>
+      <tr><td>t4</td><td></td><td>WRITE marks = 75 (65+10) ← OVERWRITES T1!</td><td>75 ❌</td></tr>
+      <tr><td>t5</td><td>COMMIT</td><td>COMMIT</td><td>75 — T1's update LOST</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Correct answer should be 80 (65+5+10). Prevention:</strong> Exclusive locks or optimistic concurrency control.</p>
+
+  <!-- Locking -->
+  <h2>11.5 Concurrency Control: Locking</h2>
+
+  <h3>11.5.1 Lock Types</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lock Type</th><th>Symbol</th><th>Who Can Acquire</th><th>Used For</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Shared Lock</strong></td><td>S-lock</td><td>Multiple transactions simultaneously</td><td>READ operations</td></tr>
+      <tr><td><strong>Exclusive Lock</strong></td><td>X-lock</td><td>Only ONE transaction at a time</td><td>WRITE operations</td></tr>
+      <tr><td><strong>Intent Shared</strong></td><td>IS</td><td>Transaction intends to acquire S-lock on a row</td><td>Table-level intention</td></tr>
+      <tr><td><strong>Intent Exclusive</strong></td><td>IX</td><td>Transaction intends to acquire X-lock on a row</td><td>Table-level intention</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>11.5.2 Lock Compatibility Matrix</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Request →</th><th>S (Shared)</th><th>X (Exclusive)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Current: S</strong></td><td style="color:#1a7a4a;font-weight:700">✅ Compatible</td><td style="color:#b91c1c;font-weight:700">❌ Wait</td></tr>
+      <tr><td><strong>Current: X</strong></td><td style="color:#b91c1c;font-weight:700">❌ Wait</td><td style="color:#b91c1c;font-weight:700">❌ Wait</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>11.5.3 Two-Phase Locking (2PL)</h3>
+  <div class="callout definition">
+    <div class="callout-title">📖 Two-Phase Locking Protocol</div>
+    All transactions follow two strict phases:<br><br>
+    <strong>Phase 1 — Growing Phase:</strong> A transaction may acquire (lock) any number of locks but may NOT release any lock.<br>
+    <strong>Phase 2 — Shrinking Phase:</strong> A transaction may release locks but may NOT acquire any new lock.<br><br>
+    The <strong>lock point</strong> is the moment the last lock is acquired — this marks the boundary between phases. 2PL guarantees <strong>serializability</strong>.
+  </div>
+
+  <!-- Deadlock -->
+  <h2>11.6 Deadlock</h2>
+  <p>A deadlock occurs when two or more transactions are each waiting for the other to release a lock, creating a circular dependency where nobody can proceed.</p>
+
+  <div style="background:#f9f8f6;border:1px solid var(--border);border-radius:8px;padding:28px;margin:28px 0;overflow-x:auto;text-align:center">
+    <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="max-width:480px;width:100%">
+      <defs><marker id="dl" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#e94560"/></marker></defs>
+      <!-- T1 -->
+      <rect x="30" y="80" width="140" height="60" rx="8" fill="#0f3460" stroke="#89ddff" stroke-width="2"/>
+      <text x="100" y="107" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">Transaction T1</text>
+      <text x="100" y="125" text-anchor="middle" fill="#89ddff" font-family="JetBrains Mono,monospace" font-size="9">holds lock on Row A</text>
+      <!-- T2 -->
+      <rect x="330" y="80" width="140" height="60" rx="8" fill="#5c21a0" stroke="#c792ea" stroke-width="2"/>
+      <text x="400" y="107" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">Transaction T2</text>
+      <text x="400" y="125" text-anchor="middle" fill="#c792ea" font-family="JetBrains Mono,monospace" font-size="9">holds lock on Row B</text>
+      <!-- Row A -->
+      <rect x="100" y="10" width="100" height="36" rx="6" fill="#1a7a4a"/>
+      <text x="150" y="33" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">Row A</text>
+      <!-- Row B -->
+      <rect x="300" y="10" width="100" height="36" rx="6" fill="#b45309"/>
+      <text x="350" y="33" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">Row B</text>
+      <!-- T1 holds A -->
+      <line x1="120" y1="80" x2="150" y2="46" stroke="#1a7a4a" stroke-width="2"/>
+      <!-- T2 holds B -->
+      <line x1="380" y1="80" x2="350" y2="46" stroke="#b45309" stroke-width="2"/>
+      <!-- T1 wants B -->
+      <path d="M 170 95 Q 250 160 330 100" stroke="#e94560" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#dl)"/>
+      <text x="250" y="158" text-anchor="middle" fill="#e94560" font-family="JetBrains Mono,monospace" font-size="9">T1 WANTS Row B (BLOCKED)</text>
+      <!-- T2 wants A -->
+      <path d="M 330 105 Q 250 50 170 100" stroke="#f5a623" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#dl)"/>
+      <text x="250" y="65" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="9">T2 WANTS Row A (BLOCKED)</text>
+      <!-- Deadlock label -->
+      <text x="250" y="205" text-anchor="middle" fill="#e94560" font-family="Playfair Display,serif" font-size="14" font-weight="700">☠ DEADLOCK — Neither can proceed</text>
+    </svg>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;margin-top:10px;text-transform:uppercase;letter-spacing:1px">Figure 11.2 — Classic Deadlock Scenario</p>
+  </div>
+
+  <h3>11.6.1 Deadlock Detection and Resolution</h3>
+  <ul>
+    <li><strong>Wait-for Graph:</strong> DBMS maintains a graph where nodes are transactions and edges show "waiting for". A cycle = deadlock.</li>
+    <li><strong>Resolution:</strong> Choose a <em>victim</em> transaction (usually the youngest, or the one with fewest locks), abort and rollback it, release its locks, allowing others to proceed.</li>
+    <li><strong>Prevention strategies:</strong> Lock all needed resources at once (but you must know them upfront), timestamp ordering (older transaction always wins), or impose a consistent lock ordering.</li>
+  </ul>
+
+  <!-- Write-Ahead Logging -->
+  <h2>11.7 Write-Ahead Logging (WAL) and Recovery</h2>
+  <p>The WAL protocol is the foundation of durability. It mandates: <strong>before any data page is written to disk, the log record for that change must be written to disk first</strong>.</p>
+
+  <div class="timeline">
+    <div class="tl-event">
+      <div class="tl-time">T=0ms — START TRANSACTION</div>
+      <p>Transaction T1 begins. LSN (Log Sequence Number) 1001 recorded in log: <em>"BEGIN T1"</em></p>
+    </div>
+    <div class="tl-event">
+      <div class="tl-time">T=5ms — UPDATE operation</div>
+      <p>T1 updates student S01's marks from 65 → 80. Log record written FIRST: <em>"LSN 1002: T1 UPDATE students.marks WHERE id=S01, before=65, after=80"</em>. Then the data page is updated in buffer.</p>
+    </div>
+    <div class="tl-event">
+      <div class="tl-time">T=12ms — Another UPDATE</div>
+      <p>T1 updates fee status to 'Paid'. Log: <em>"LSN 1003: T1 UPDATE fees.status WHERE id=F55, before=Pending, after=Paid"</em></p>
+    </div>
+    <div class="tl-event commit">
+      <div class="tl-time">T=15ms — COMMIT</div>
+      <p>Log record: <em>"LSN 1004: T1 COMMIT"</em> flushed to disk. Only NOW is the transaction considered committed. Data pages may still be in buffer — they'll be flushed later.</p>
+    </div>
+    <div class="tl-event crash">
+      <div class="tl-time">T=17ms — CRASH!</div>
+      <p>Power failure. Buffer contents lost. BUT the log is safely on disk.</p>
+    </div>
+    <div class="tl-event">
+      <div class="tl-time">T=Recovery — REDO Phase</div>
+      <p>On restart, DBMS reads log from last checkpoint. Finds T1 COMMITTED. Re-applies all of T1's changes (REDO): updates marks to 80 and status to 'Paid'. T1's effects are fully restored — durability guaranteed.</p>
+    </div>
+  </div>
+
+  <!-- Q&A -->
+  <h2>📝 Transaction Management Questions</h2>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 1</div>
+      <span class="difficulty diff-easy">Easy</span>
+      <div class="question-text">A student registers for a course. The system: (1) inserts an enrollment record, (2) deducts the course fee. After step 1 completes, the server crashes. What property of ACID has been violated if the enrollment exists but no fee was deducted?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Atomicity</strong> has been violated. Atomicity guarantees that a transaction is an all-or-nothing operation. Both the enrollment insertion AND the fee deduction must either both succeed (COMMIT) or both fail (ROLLBACK).</p>
+      <p>In this scenario, only one of the two operations completed — leaving the system in an inconsistent partial state. A student is enrolled without having paid — a real-world business rule has been broken.</p>
+      <p><strong>Additionally</strong>, Consistency is violated — the database rule "every enrollment must have a corresponding fee payment" is broken.</p>
+      <p><strong>Solution:</strong> Wrap both operations in a single transaction. The WAL mechanism ensures that on recovery, if the COMMIT record was not written to the log, the partial enrollment is rolled back automatically.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 2</div>
+      <span class="difficulty diff-medium">Medium</span>
+      <div class="question-text">Explain the difference between a dirty read and a non-repeatable read, with concrete examples from a university database.</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Dirty Read:</strong> Reading data that has been modified by another transaction that has NOT yet committed.</p>
+      <p><em>University example:</em> T1 (lecturer) is updating Alice's marks from 65 to 80. T2 (the grade report system) reads Alice's marks and sees 80. Then T1 discovers an error and ROLLBACKS — marks return to 65. T2 has built a report with mark 80, which never officially existed. The report is wrong.</p>
+
+      <p><strong>Non-Repeatable Read:</strong> A transaction reads the same row twice and gets different values because another transaction committed a change between the two reads.</p>
+      <p><em>University example:</em> T1 (fee calculator) reads Alice's tuition amount: UGX 1,200,000. T2 (administrator) updates Alice's tuition to 1,350,000 and COMMITS. T1 reads Alice's tuition again: UGX 1,350,000. T1 got two different values for the same query within the same transaction — it cannot produce a consistent invoice.</p>
+
+      <p><strong>Key difference:</strong> Dirty reads involve uncommitted data; non-repeatable reads involve committed data that changed between reads.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 3</div>
+      <span class="difficulty diff-hard">Hard</span>
+      <div class="question-text">Two transactions are running simultaneously: T1 wants to transfer UGX 200,000 from Account A to Account B. T2 wants to transfer UGX 150,000 from Account B to Account A. Show how a deadlock can occur and how the DBMS resolves it.</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>How deadlock occurs:</strong></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Time</th><th>T1 (A→B)</th><th>T2 (B→A)</th></tr></thead>
+        <tbody>
+          <tr><td>t1</td><td>Acquire X-lock on Account A ✅</td><td></td></tr>
+          <tr><td>t2</td><td></td><td>Acquire X-lock on Account B ✅</td></tr>
+          <tr><td>t3</td><td>Request X-lock on Account B → BLOCKED (T2 holds it)</td><td></td></tr>
+          <tr><td>t4</td><td></td><td>Request X-lock on Account A → BLOCKED (T1 holds it)</td></tr>
+          <tr><td>t5</td><td colspan="2" style="text-align:center;color:#b91c1c;font-weight:600">☠ DEADLOCK — Both waiting forever</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>DBMS Detection:</strong> The wait-for graph now has a cycle: T1 → T2 → T1. The deadlock detector identifies this cycle.</p>
+      <p><strong>Resolution:</strong></p>
+      <ol>
+        <li>The DBMS selects a victim — let's say T2 (it started more recently)</li>
+        <li>T2 is aborted: its X-lock on Account B is released</li>
+        <li>T1 can now acquire the X-lock on Account B, completes its transfer, and COMMITs</li>
+        <li>T2 is automatically retried by the application (the application should handle deadlock errors — MySQL error code 1213)</li>
+      </ol>
+      <p><strong>Prevention alternative:</strong> If both transactions always lock accounts in the same order (e.g., always lock the lower account_id first), the deadlock can never occur. T1 would lock A then B. T2 would also try to lock A first — getting blocked — then when T1 finishes and releases A, T2 proceeds normally.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 4</div>
+      <span class="difficulty diff-hard">Hard</span>
+      <div class="question-text">MVCC (Multi-Version Concurrency Control) is used by PostgreSQL and MySQL InnoDB. How does it allow readers and writers to not block each other?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>MVCC — The Core Idea:</strong> Instead of locking rows when they are written, the database maintains <em>multiple versions</em> of each row. Writers create new versions; readers see an old version that was valid at the start of their transaction.</p>
+      <p><strong>How it works:</strong></p>
+      <ol>
+        <li>Each row has hidden metadata: <code>created_by</code> (transaction ID that created this version) and <code>deleted_by</code> (transaction ID that deleted/updated this version)</li>
+        <li>When T1 updates a row, it does NOT overwrite the old row. Instead, it marks the old row as "deleted by T1" and inserts a NEW version of the row "created by T1"</li>
+        <li>T2 (a reader) has a <strong>snapshot timestamp</strong> from when it started. It sees the version of each row that was current at that timestamp — it reads the OLD version, not T1's new version</li>
+        <li>There is no lock conflict — T1 (writer) and T2 (reader) operate on different versions</li>
+      </ol>
+      <p><strong>Result:</strong></p>
+      <ul>
+        <li>Readers never block writers</li>
+        <li>Writers never block readers</li>
+        <li>Only write-write conflicts require locks</li>
+      </ul>
+      <p><strong>Trade-off:</strong> Old row versions accumulate and must be cleaned up periodically. PostgreSQL calls this <strong>VACUUM</strong>; MySQL calls it the <strong>purge thread</strong>. A very long-running transaction can prevent cleanup and cause storage bloat.</p>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <h3>📚 Chapter 11 Summary</h3>
+    <ul>
+      <li>A <strong>transaction</strong> is a logical unit of work that must execute atomically — all or nothing.</li>
+      <li><strong>ACID</strong>: Atomicity (all-or-nothing), Consistency (valid state to valid state), Isolation (transactions appear serial), Durability (committed data survives crashes).</li>
+      <li><strong>Concurrency problems</strong>: Dirty read, lost update, non-repeatable read, phantom read — each addressed by progressively stricter isolation levels.</li>
+      <li><strong>Isolation levels</strong>: READ UNCOMMITTED → READ COMMITTED → REPEATABLE READ → SERIALIZABLE. Each trades consistency for performance.</li>
+      <li><strong>Locking</strong>: Shared locks for reads, Exclusive locks for writes. Two-Phase Locking (2PL) guarantees serializability.</li>
+      <li><strong>Deadlock</strong>: Circular lock dependency. Detected via wait-for graph, resolved by aborting a victim transaction.</li>
+      <li><strong>Write-Ahead Logging (WAL)</strong>: Log changes before writing to disk. Enables UNDO (rollback uncommitted) and REDO (replay committed after crash).</li>
+      <li><strong>MVCC</strong>: Readers and writers don't block each other — each sees a consistent snapshot from their transaction start time.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <a href="../index.html" class="home-btn">🏠 Home</a>
+  <a href="../10_Normalization/index.html">← Chapter 10</a>
+  <a href="../12_Course_Project/index.html">Chapter 12 →</a>
+</div>
+<footer><strong>Ayen Geoffrey Alexander</strong> · Chapter 11: Transaction Management &amp; ACID Properties<br>ayengeoffreyalexander5@gmail.com · +256767765070 · © 2026 All Rights Reserved</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 9: SQL Fundamentals — Complete Mastery | Ayen Geoffrey Alexander</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--gold:#f5a623;--teal:#0f3460;--light:#f7f5f2;--border:#e0ddd8;--code-bg:#0d1117;--success:#1a7a4a;--warning:#b45309;--info:#1e40af;--shadow:0 4px 24px rgba(26,26,46,.08);--shadow-lg:0 12px 48px rgba(26,26,46,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Serif 4',Georgia,serif;line-height:1.85;color:var(--primary);background:var(--light);font-size:17px}
+.page-wrapper{max-width:1000px;margin:0 auto;background:#fff;box-shadow:var(--shadow-lg);min-height:100vh}
+header{background:var(--primary);color:#fff;position:relative;overflow:hidden}
+.header-bg{position:absolute;inset:0;background-image:radial-gradient(ellipse at 15% 50%,rgba(233,69,96,.2) 0%,transparent 55%),radial-gradient(ellipse at 85% 20%,rgba(245,166,35,.12) 0%,transparent 45%)}
+.header-inner{position:relative;z-index:2;padding:60px 50px 50px}
+.chapter-badge{display:inline-block;background:var(--accent);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:20px}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:2.5em;font-weight:900;line-height:1.2;margin-bottom:10px}
+.header-sub{color:rgba(255,255,255,.7);font-size:1.05em;font-weight:300;margin-bottom:24px}
+.author-strip{display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.author-av{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-shrink:0}
+.author-name{font-weight:600;color:#fff;font-size:14px}
+.author-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.breadcrumb{background:var(--teal);padding:12px 50px;display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.breadcrumb a{color:rgba(255,255,255,.8);text-decoration:none}.breadcrumb a:hover{color:var(--gold)}.breadcrumb span{color:var(--gold)}
+.content{padding:50px}
+.objectives{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:8px;padding:32px 36px;margin-bottom:48px}
+.objectives h2{font-family:'Playfair Display',serif;font-size:1em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;border:none;padding:0}
+.objectives ul{list-style:none;padding:0;margin:0}
+.objectives li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.08)}
+.objectives li:last-child{border-bottom:none}
+.objectives li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:700}
+h2{font-family:'Playfair Display',serif;font-size:1.8em;font-weight:700;color:var(--primary);margin:52px 0 20px;padding-bottom:12px;border-bottom:3px solid var(--accent)}
+h3{font-family:'Playfair Display',serif;font-size:1.25em;color:var(--teal);margin:36px 0 14px;font-weight:700}
+h4{font-family:'Source Serif 4',serif;font-size:1.05em;font-weight:600;color:var(--accent);margin:24px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+p{margin-bottom:18px;color:#2a2a3e}
+.callout{border-radius:6px;padding:22px 26px;margin:28px 0;border-left:5px solid}
+.callout-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.callout.definition{background:#eef3ff;border-color:var(--info)}.callout.definition .callout-title{color:var(--info)}
+.callout.example{background:#f0faf4;border-color:var(--success)}.callout.example .callout-title{color:var(--success)}
+.callout.warning{background:#fffbeb;border-color:var(--warning)}.callout.warning .callout-title{color:var(--warning)}
+.callout.insight{background:#fff0f3;border-color:var(--accent)}.callout.insight .callout-title{color:var(--accent)}
+.table-wrap{overflow-x:auto;margin:28px 0;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{background:var(--primary);color:#fff;padding:14px 18px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.5px;font-weight:600}
+tbody td{padding:13px 18px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#f7f5f2}tbody tr:hover{background:#eef3ff}
+.code-block{background:var(--code-bg);border-radius:8px;margin:24px 0;overflow:hidden;box-shadow:var(--shadow)}
+.code-header{background:#161b22;padding:10px 18px;display:flex;align-items:center;justify-content:space-between}
+.code-lang{font-family:'JetBrains Mono',monospace;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px}
+.code-dots{display:flex;gap:6px}.code-dot{width:12px;height:12px;border-radius:50%}
+.code-dot:nth-child(1){background:#ff5f57}.code-dot:nth-child(2){background:#febc2e}.code-dot:nth-child(3){background:#28c840}
+pre{padding:24px;overflow-x:auto;margin:0;line-height:1.7}
+pre code{font-family:'JetBrains Mono',monospace;font-size:14px;color:#e6edf3}
+.kw{color:#ff7b72;font-weight:600}.fn{color:#d2a8ff}.str{color:#a5d6ff}.num{color:#79c0ff}.cmt{color:#8b949e;font-style:italic}.tbl{color:#ffa657}.col{color:#e6edf3}.op{color:#f8d2a0}
+/* Q&A */
+.qa-section{margin:48px 0}
+.qa-section-title{font-family:'Playfair Display',serif;font-size:1.5em;color:var(--primary);padding:16px 0;border-bottom:3px solid var(--accent);margin-bottom:28px}
+.qa-item{margin-bottom:28px}
+.question-box{background:var(--primary);color:#fff;border-radius:8px 8px 0 0;padding:22px 28px;position:relative}
+.question-number{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.question-text{color:#fff;font-size:1.02em;font-weight:400;line-height:1.6}
+.difficulty{position:absolute;right:22px;top:22px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase}
+.diff-easy{background:rgba(26,122,74,.35);color:#4ade80}
+.diff-medium{background:rgba(180,83,9,.35);color:#fb923c}
+.diff-hard{background:rgba(233,69,96,.35);color:#f87171}
+.answer-box{background:#f0faf4;border:1px solid #bbf7d0;border-top:none;border-radius:0 0 8px 8px;padding:28px}
+.answer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--success);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;font-weight:600}
+.answer-box p{margin-bottom:12px;font-size:15.5px}
+.answer-box ul,.answer-box ol{margin:12px 0 12px 24px}
+.answer-box li{margin-bottom:8px;font-size:15px}
+/* schema visual */
+.schema-visual{display:flex;flex-wrap:wrap;gap:20px;margin:28px 0}
+.schema-table{background:#fff;border:2px solid var(--border);border-radius:6px;min-width:180px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+.schema-table-header{background:var(--primary);color:#fff;padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.5px}
+.schema-table .pk{color:var(--gold)}
+.schema-row{padding:8px 16px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.schema-row:last-child{border-bottom:none}
+.schema-row .field-name{font-family:'JetBrains Mono',monospace;color:var(--teal);font-size:13px}
+.schema-row .field-type{font-family:'JetBrains Mono',monospace;color:#888;font-size:11px}
+.schema-row .field-key{font-size:11px;padding:1px 5px;border-radius:2px;font-family:'JetBrains Mono',monospace}
+.fk{background:#fff0f3;color:var(--accent);border:1px solid rgba(233,69,96,.3)}
+.pk-tag{background:#fffbeb;color:var(--warning);border:1px solid rgba(245,166,35,.4)}
+/* summary */
+.summary-box{background:linear-gradient(135deg,#f7f5f2,#eef3ff);border:1px solid #d0d8f0;border-radius:8px;padding:32px;margin:40px 0}
+.summary-box h3{color:var(--primary);margin-top:0;font-family:'Playfair Display',serif}
+.summary-box ul{padding-left:20px}.summary-box li{margin-bottom:10px;font-size:15.5px}
+.bottom-nav{background:var(--primary);padding:24px 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.bottom-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid rgba(255,255,255,.15);transition:background .2s}
+.bottom-nav a:hover{background:var(--accent)}.bottom-nav .home-btn{background:var(--accent);border-color:var(--accent)}
+footer{background:#0d0d1a;color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:13px;font-family:'JetBrains Mono',monospace}
+footer strong{color:var(--gold)}
+ul,ol{padding-left:24px;margin-bottom:18px}
+li{margin-bottom:8px}
+strong{color:var(--primary);font-weight:600}
+.section-divider{border:none;border-top:1px solid var(--border);margin:40px 0}
+@media(max-width:700px){.content{padding:28px 20px};header h1{font-size:1.8em};.header-inner{padding:40px 24px 32px};.bottom-nav{padding:20px 24px}}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="chapter-badge">Chapter 09 · Core Skill</div>
+    <h1>SQL Fundamentals<br>Complete Mastery</h1>
+    <p class="header-sub">From your first CREATE TABLE to advanced window functions — every SQL concept explained, demonstrated, and practiced.</p>
+    <div class="author-strip">
+      <div class="author-av">A</div>
+      <div>
+        <div class="author-name">Ayen Geoffrey Alexander</div>
+        <div class="author-meta">ayengeoffreyalexander5@gmail.com · +256767765070</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="breadcrumb">
+  <a href="../index.html">🏠 Home</a> ›
+  <span>Chapter 9: SQL Fundamentals</span>
+</div>
+
+<div class="content">
+
+  <div class="objectives">
+    <h2>🎯 Learning Objectives</h2>
+    <ul>
+      <li>Master all SQL command categories: DDL, DML, DQL, DCL, and TCL</li>
+      <li>Write complex SELECT queries with JOINs, subqueries, and aggregate functions</li>
+      <li>Understand and apply all types of JOINs (INNER, LEFT, RIGHT, FULL, SELF, CROSS)</li>
+      <li>Use window functions, CTEs, and advanced SQL features</li>
+      <li>Create and manage views, indexes, and stored procedures</li>
+      <li>Solve 50+ real-world SQL problems with complete explanations</li>
+      <li>Understand SQL query execution order and optimization basics</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ -->
+  <h2>9.1 The Practice Database — University System</h2>
+  <p>Throughout this entire chapter we will use one consistent database: a <strong>University Management System</strong>. Before writing any queries, always understand your data structure.</p>
+
+  <div class="schema-visual">
+    <div class="schema-table">
+      <div class="schema-table-header">📋 STUDENTS</div>
+      <div class="schema-row"><span class="field-name pk">student_id</span><span class="field-type">INT</span><span class="field-key pk-tag">PK</span></div>
+      <div class="schema-row"><span class="field-name">first_name</span><span class="field-type">VARCHAR(50)</span></div>
+      <div class="schema-row"><span class="field-name">last_name</span><span class="field-type">VARCHAR(50)</span></div>
+      <div class="schema-row"><span class="field-name">email</span><span class="field-type">VARCHAR(100)</span></div>
+      <div class="schema-row"><span class="field-name">date_of_birth</span><span class="field-type">DATE</span></div>
+      <div class="schema-row"><span class="field-name">gender</span><span class="field-type">CHAR(1)</span></div>
+      <div class="schema-row"><span class="field-name">dept_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+      <div class="schema-row"><span class="field-name">enrollment_year</span><span class="field-type">YEAR</span></div>
+      <div class="schema-row"><span class="field-name">gpa</span><span class="field-type">DECIMAL(3,2)</span></div>
+    </div>
+    <div class="schema-table">
+      <div class="schema-table-header">🏛️ DEPARTMENTS</div>
+      <div class="schema-row"><span class="field-name pk">dept_id</span><span class="field-type">INT</span><span class="field-key pk-tag">PK</span></div>
+      <div class="schema-row"><span class="field-name">dept_name</span><span class="field-type">VARCHAR(100)</span></div>
+      <div class="schema-row"><span class="field-name">building</span><span class="field-type">VARCHAR(50)</span></div>
+      <div class="schema-row"><span class="field-name">budget</span><span class="field-type">DECIMAL(12,2)</span></div>
+      <div class="schema-row"><span class="field-name">head_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+    </div>
+    <div class="schema-table">
+      <div class="schema-table-header">📚 COURSES</div>
+      <div class="schema-row"><span class="field-name pk">course_id</span><span class="field-type">INT</span><span class="field-key pk-tag">PK</span></div>
+      <div class="schema-row"><span class="field-name">course_code</span><span class="field-type">VARCHAR(10)</span></div>
+      <div class="schema-row"><span class="field-name">course_name</span><span class="field-type">VARCHAR(150)</span></div>
+      <div class="schema-row"><span class="field-name">credits</span><span class="field-type">INT</span></div>
+      <div class="schema-row"><span class="field-name">dept_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+      <div class="schema-row"><span class="field-name">lecturer_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+    </div>
+    <div class="schema-table">
+      <div class="schema-table-header">👩‍🏫 LECTURERS</div>
+      <div class="schema-row"><span class="field-name pk">lecturer_id</span><span class="field-type">INT</span><span class="field-key pk-tag">PK</span></div>
+      <div class="schema-row"><span class="field-name">full_name</span><span class="field-type">VARCHAR(100)</span></div>
+      <div class="schema-row"><span class="field-name">email</span><span class="field-type">VARCHAR(100)</span></div>
+      <div class="schema-row"><span class="field-name">dept_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+      <div class="schema-row"><span class="field-name">salary</span><span class="field-type">DECIMAL(10,2)</span></div>
+      <div class="schema-row"><span class="field-name">hire_date</span><span class="field-type">DATE</span></div>
+      <div class="schema-row"><span class="field-name">rank</span><span class="field-type">VARCHAR(30)</span></div>
+    </div>
+    <div class="schema-table">
+      <div class="schema-table-header">📝 ENROLLMENTS</div>
+      <div class="schema-row"><span class="field-name pk">enrollment_id</span><span class="field-type">INT</span><span class="field-key pk-tag">PK</span></div>
+      <div class="schema-row"><span class="field-name">student_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+      <div class="schema-row"><span class="field-name">course_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+      <div class="schema-row"><span class="field-name">semester</span><span class="field-type">VARCHAR(15)</span></div>
+      <div class="schema-row"><span class="field-name">year</span><span class="field-type">YEAR</span></div>
+      <div class="schema-row"><span class="field-name">grade</span><span class="field-type">CHAR(2)</span></div>
+      <div class="schema-row"><span class="field-name">marks</span><span class="field-type">DECIMAL(5,2)</span></div>
+    </div>
+    <div class="schema-table">
+      <div class="schema-table-header">💳 FEES</div>
+      <div class="schema-row"><span class="field-name pk">fee_id</span><span class="field-type">INT</span><span class="field-key pk-tag">PK</span></div>
+      <div class="schema-row"><span class="field-name">student_id</span><span class="field-type">INT</span><span class="field-key fk">FK</span></div>
+      <div class="schema-row"><span class="field-name">amount</span><span class="field-type">DECIMAL(10,2)</span></div>
+      <div class="schema-row"><span class="field-name">payment_date</span><span class="field-type">DATE</span></div>
+      <div class="schema-row"><span class="field-name">semester</span><span class="field-type">VARCHAR(15)</span></div>
+      <div class="schema-row"><span class="field-name">status</span><span class="field-type">VARCHAR(20)</span></div>
+    </div>
+  </div>
+
+  <!-- DATABASE SETUP -->
+  <h2>9.2 Creating the Database (DDL)</h2>
+  <p>DDL — <strong>Data Definition Language</strong> — comprises the commands that define the structure of your database: CREATE, ALTER, DROP, TRUNCATE, RENAME.</p>
+
+  <div class="callout definition">
+    <div class="callout-title">📖 DDL Commands</div>
+    <strong>CREATE</strong> — Creates databases, tables, views, indexes<br>
+    <strong>ALTER</strong> — Modifies existing database objects<br>
+    <strong>DROP</strong> — Permanently deletes database objects<br>
+    <strong>TRUNCATE</strong> — Removes all rows from a table (faster than DELETE, cannot rollback in most DBMS)<br>
+    <strong>RENAME</strong> — Renames a database object
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+      <div class="code-lang">SQL — Create Database &amp; Tables</div>
+    </div>
+    <pre><code><span class="cmt">-- Step 1: Create and select the database</span>
+<span class="kw">CREATE DATABASE</span> university_db;
+<span class="kw">USE</span> university_db;
+
+<span class="cmt">-- Step 2: DEPARTMENTS table (created first, referenced by others)</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">departments</span> (
+    dept_id     <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    dept_name   <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL UNIQUE</span>,
+    building    <span class="fn">VARCHAR</span>(<span class="num">50</span>),
+    budget      <span class="fn">DECIMAL</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">DEFAULT</span> <span class="num">0.00</span>,
+    head_id     <span class="fn">INT</span>
+);
+
+<span class="cmt">-- Step 3: LECTURERS table</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">lecturers</span> (
+    lecturer_id <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    full_name   <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+    email       <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    dept_id     <span class="fn">INT</span>,
+    salary      <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">CHECK</span> (salary <span class="op">&gt;</span> <span class="num">0</span>),
+    hire_date   <span class="fn">DATE</span>,
+    rank        <span class="fn">VARCHAR</span>(<span class="num">30</span>) <span class="kw">CHECK</span> (rank <span class="kw">IN</span> (<span class="str">'Tutorial Fellow'</span>, <span class="str">'Lecturer'</span>, <span class="str">'Senior Lecturer'</span>, <span class="str">'Associate Professor'</span>, <span class="str">'Professor'</span>)),
+    <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> <span class="tbl">departments</span>(dept_id)
+);
+
+<span class="cmt">-- Step 4: Add the head_id FK to departments (circular ref solved by ALTER)</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">departments</span>
+    <span class="kw">ADD CONSTRAINT</span> fk_dept_head
+    <span class="kw">FOREIGN KEY</span> (head_id) <span class="kw">REFERENCES</span> <span class="tbl">lecturers</span>(lecturer_id);
+
+<span class="cmt">-- Step 5: STUDENTS table</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">students</span> (
+    student_id      <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    first_name      <span class="fn">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    last_name       <span class="fn">VARCHAR</span>(<span class="num">50</span>) <span class="kw">NOT NULL</span>,
+    email           <span class="fn">VARCHAR</span>(<span class="num">100</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    date_of_birth   <span class="fn">DATE</span>,
+    gender          <span class="fn">CHAR</span>(<span class="num">1</span>) <span class="kw">CHECK</span> (gender <span class="kw">IN</span> (<span class="str">'M'</span>, <span class="str">'F'</span>, <span class="str">'O'</span>)),
+    dept_id         <span class="fn">INT</span>,
+    enrollment_year <span class="fn">YEAR</span>,
+    gpa             <span class="fn">DECIMAL</span>(<span class="num">3</span>,<span class="num">2</span>) <span class="kw">CHECK</span> (gpa <span class="kw">BETWEEN</span> <span class="num">0.00</span> <span class="kw">AND</span> <span class="num">5.00</span>),
+    <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> <span class="tbl">departments</span>(dept_id)
+);
+
+<span class="cmt">-- Step 6: COURSES table</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">courses</span> (
+    course_id   <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    course_code <span class="fn">VARCHAR</span>(<span class="num">10</span>) <span class="kw">UNIQUE NOT NULL</span>,
+    course_name <span class="fn">VARCHAR</span>(<span class="num">150</span>) <span class="kw">NOT NULL</span>,
+    credits     <span class="fn">INT</span> <span class="kw">CHECK</span> (credits <span class="kw">BETWEEN</span> <span class="num">1</span> <span class="kw">AND</span> <span class="num">6</span>),
+    dept_id     <span class="fn">INT</span>,
+    lecturer_id <span class="fn">INT</span>,
+    <span class="kw">FOREIGN KEY</span> (dept_id)     <span class="kw">REFERENCES</span> <span class="tbl">departments</span>(dept_id),
+    <span class="kw">FOREIGN KEY</span> (lecturer_id) <span class="kw">REFERENCES</span> <span class="tbl">lecturers</span>(lecturer_id)
+);
+
+<span class="cmt">-- Step 7: ENROLLMENTS table</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">enrollments</span> (
+    enrollment_id <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    student_id    <span class="fn">INT</span> <span class="kw">NOT NULL</span>,
+    course_id     <span class="fn">INT</span> <span class="kw">NOT NULL</span>,
+    semester      <span class="fn">VARCHAR</span>(<span class="num">15</span>) <span class="kw">CHECK</span> (semester <span class="kw">IN</span> (<span class="str">'Semester I'</span>, <span class="str">'Semester II'</span>)),
+    year          <span class="fn">YEAR</span>,
+    grade         <span class="fn">CHAR</span>(<span class="num">2</span>),
+    marks         <span class="fn">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>) <span class="kw">CHECK</span> (marks <span class="kw">BETWEEN</span> <span class="num">0</span> <span class="kw">AND</span> <span class="num">100</span>),
+    <span class="kw">FOREIGN KEY</span> (student_id) <span class="kw">REFERENCES</span> <span class="tbl">students</span>(student_id),
+    <span class="kw">FOREIGN KEY</span> (course_id)  <span class="kw">REFERENCES</span> <span class="tbl">courses</span>(course_id),
+    <span class="kw">UNIQUE</span> (student_id, course_id, semester, year) <span class="cmt">-- no duplicate enrollment</span>
+);
+
+<span class="cmt">-- Step 8: FEES table</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">fees</span> (
+    fee_id       <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    student_id   <span class="fn">INT</span> <span class="kw">NOT NULL</span>,
+    amount       <span class="fn">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">NOT NULL CHECK</span> (amount <span class="op">&gt;</span> <span class="num">0</span>),
+    payment_date <span class="fn">DATE</span>,
+    semester     <span class="fn">VARCHAR</span>(<span class="num">15</span>),
+    status       <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="kw">DEFAULT</span> <span class="str">'Pending'</span> <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="str">'Paid'</span>, <span class="str">'Pending'</span>, <span class="str">'Partial'</span>)),
+    <span class="kw">FOREIGN KEY</span> (student_id) <span class="kw">REFERENCES</span> <span class="tbl">students</span>(student_id)
+);</code></pre>
+  </div>
+
+  <!-- DML -->
+  <h2>9.3 Inserting Sample Data (DML — INSERT)</h2>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+      <div class="code-lang">SQL — INSERT Sample Data</div>
+    </div>
+    <pre><code><span class="cmt">-- Insert Departments</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">departments</span> (dept_name, building, budget) <span class="kw">VALUES</span>
+    (<span class="str">'Computer Science'</span>,       <span class="str">'Block A'</span>, <span class="num">500000000</span>),
+    (<span class="str">'Information Technology'</span>,  <span class="str">'Block A'</span>, <span class="num">450000000</span>),
+    (<span class="str">'Business Administration'</span>, <span class="str">'Block B'</span>, <span class="num">380000000</span>),
+    (<span class="str">'Engineering'</span>,             <span class="str">'Block C'</span>, <span class="num">620000000</span>),
+    (<span class="str">'Medicine'</span>,                <span class="str">'Block D'</span>, <span class="num">900000000</span>);
+
+<span class="cmt">-- Insert Lecturers</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">lecturers</span> (full_name, email, dept_id, salary, hire_date, rank) <span class="kw">VALUES</span>
+    (<span class="str">'Dr. Sarah Nakato'</span>,   <span class="str">'s.nakato@uni.ac.ug'</span>,   <span class="num">1</span>, <span class="num">4500000</span>, <span class="str">'2015-02-01'</span>, <span class="str">'Senior Lecturer'</span>),
+    (<span class="str">'Prof. James Okello'</span>, <span class="str">'j.okello@uni.ac.ug'</span>,   <span class="num">1</span>, <span class="num">6200000</span>, <span class="str">'2008-08-15'</span>, <span class="str">'Professor'</span>),
+    (<span class="str">'Dr. Amina Kyobe'</span>,    <span class="str">'a.kyobe@uni.ac.ug'</span>,    <span class="num">2</span>, <span class="num">3800000</span>, <span class="str">'2018-01-10'</span>, <span class="str">'Lecturer'</span>),
+    (<span class="str">'Dr. Peter Mugisha'</span>,  <span class="str">'p.mugisha@uni.ac.ug'</span>,  <span class="num">3</span>, <span class="num">4100000</span>, <span class="str">'2012-09-01'</span>, <span class="str">'Associate Professor'</span>),
+    (<span class="str">'Lect. Grace Atim'</span>,   <span class="str">'g.atim@uni.ac.ug'</span>,     <span class="num">4</span>, <span class="num">2900000</span>, <span class="str">'2021-03-01'</span>, <span class="str">'Tutorial Fellow'</span>);
+
+<span class="cmt">-- Insert Students</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">students</span> (first_name, last_name, email, date_of_birth, gender, dept_id, enrollment_year, gpa) <span class="kw">VALUES</span>
+    (<span class="str">'Alice'</span>,   <span class="str">'Achola'</span>,   <span class="str">'alice@student.ac.ug'</span>,   <span class="str">'2002-03-15'</span>, <span class="str">'F'</span>, <span class="num">1</span>, <span class="num">2021</span>, <span class="num">4.35</span>),
+    (<span class="str">'Brian'</span>,   <span class="str">'Opio'</span>,     <span class="str">'brian@student.ac.ug'</span>,   <span class="str">'2001-11-20'</span>, <span class="str">'M'</span>, <span class="num">1</span>, <span class="num">2020</span>, <span class="num">3.90</span>),
+    (<span class="str">'Cynthia'</span>, <span class="str">'Nanono'</span>,   <span class="str">'cynthia@student.ac.ug'</span>, <span class="str">'2003-06-08'</span>, <span class="str">'F'</span>, <span class="num">2</span>, <span class="num">2022</span>, <span class="num">4.50</span>),
+    (<span class="str">'David'</span>,   <span class="str">'Ssebuwufu'</span>,<span class="str">'david@student.ac.ug'</span>,   <span class="str">'2000-01-30'</span>, <span class="str">'M'</span>, <span class="num">3</span>, <span class="num">2019</span>, <span class="num">3.20</span>),
+    (<span class="str">'Eve'</span>,     <span class="str">'Akello'</span>,   <span class="str">'eve@student.ac.ug'</span>,     <span class="str">'2002-09-25'</span>, <span class="str">'F'</span>, <span class="num">4</span>, <span class="num">2021</span>, <span class="num">3.70</span>),
+    (<span class="str">'Frank'</span>,   <span class="str">'Byaruhanga'</span>,<span class="str">'frank@student.ac.ug'</span>,  <span class="str">'2001-04-12'</span>, <span class="str">'M'</span>, <span class="num">1</span>, <span class="num">2020</span>, <span class="num">2.85</span>),
+    (<span class="str">'Grace'</span>,   <span class="str">'Nalubega'</span>, <span class="str">'grace@student.ac.ug'</span>,   <span class="str">'2003-12-01'</span>, <span class="str">'F'</span>, <span class="num">2</span>, <span class="num">2022</span>, <span class="num">4.80</span>),
+    (<span class="str">'Henry'</span>,   <span class="str">'Tusiime'</span>,  <span class="str">'henry@student.ac.ug'</span>,   <span class="str">'2000-07-18'</span>, <span class="str">'M'</span>, <span class="num">5</span>, <span class="num">2019</span>, <span class="num">4.10</span>),
+    (<span class="str">'Irene'</span>,   <span class="str">'Atugonza'</span>, <span class="str">'irene@student.ac.ug'</span>,   <span class="str">'2002-05-22'</span>, <span class="str">'F'</span>, <span class="num">3</span>, <span class="num">2021</span>, <span class="num">3.55</span>),
+    (<span class="str">'John'</span>,    <span class="str">'Kakooza'</span>,  <span class="str">'john@student.ac.ug'</span>,    <span class="str">'2001-08-09'</span>, <span class="str">'M'</span>, <span class="num">1</span>, <span class="num">2020</span>, <span class="num">4.00</span>);</code></pre>
+  </div>
+
+  <!-- SQL QUERY EXECUTION ORDER -->
+  <h2>9.4 SQL Query Execution Order — The Most Important Concept</h2>
+  <p>SQL is written in one order but <em>executed</em> in a completely different order. Understanding this is the key to writing correct and efficient queries.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+      <div class="code-lang">SQL — Logical Execution Order</div>
+    </div>
+    <pre><code><span class="cmt">-- WRITTEN ORDER (how you type it):</span>
+<span class="kw">SELECT</span>   dept_name, <span class="fn">AVG</span>(gpa) <span class="kw">AS</span> avg_gpa     <span class="cmt">-- 6. Project columns</span>
+<span class="kw">FROM</span>     <span class="tbl">students</span> s                          <span class="cmt">-- 1. Start here</span>
+<span class="kw">JOIN</span>     <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id = d.dept_id  <span class="cmt">-- 2. Join tables</span>
+<span class="kw">WHERE</span>    s.enrollment_year <span class="op">&gt;=</span> <span class="num">2020</span>           <span class="cmt">-- 3. Filter rows</span>
+<span class="kw">GROUP BY</span> dept_name                            <span class="cmt">-- 4. Group</span>
+<span class="kw">HAVING</span>   <span class="fn">AVG</span>(gpa) <span class="op">&gt;</span> <span class="num">3.5</span>                     <span class="cmt">-- 5. Filter groups</span>
+<span class="kw">ORDER BY</span> avg_gpa <span class="kw">DESC</span>                        <span class="cmt">-- 7. Sort</span>
+<span class="kw">LIMIT</span>    <span class="num">5</span>;                                   <span class="cmt">-- 8. Limit rows</span>
+
+<span class="cmt">-- ACTUAL EXECUTION ORDER:
+-- 1. FROM       — identify base tables
+-- 2. JOIN       — combine tables
+-- 3. WHERE      — filter individual rows
+-- 4. GROUP BY   — group rows into summary rows
+-- 5. HAVING     — filter groups (uses aggregates)
+-- 6. SELECT     — choose what to show
+-- 7. DISTINCT   — remove duplicates
+-- 8. ORDER BY   — sort results
+-- 9. LIMIT/OFFSET — pagination</span></code></pre>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-title">⚠️ Critical Rule</div>
+    Because WHERE runs <em>before</em> SELECT, you <strong>cannot use aliases defined in SELECT inside a WHERE clause</strong>. Use HAVING for filtering aggregates. You also cannot use column aliases in GROUP BY in standard SQL (though MySQL allows it).
+  </div>
+
+  <!-- ═══ PRACTICAL QUESTIONS ═══ -->
+  <h2>9.5 SQL Practical Questions — Level 1: Basics</h2>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 01</div>
+        <span class="difficulty diff-easy">Easy</span>
+        <div class="question-text">Retrieve the full names and email addresses of all female students enrolled after 2020, sorted alphabetically by last name.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    <span class="fn">CONCAT</span>(first_name, <span class="str">' '</span>, last_name) <span class="kw">AS</span> full_name,
+    email
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span>
+    gender <span class="op">=</span> <span class="str">'F'</span>
+    <span class="kw">AND</span> enrollment_year <span class="op">&gt;</span> <span class="num">2020</span>
+<span class="kw">ORDER BY</span> last_name <span class="kw">ASC</span>;</code></pre></div>
+        <p><strong>Key Concepts:</strong> CONCAT() merges strings. WHERE filters by both gender AND year using AND operator. ORDER BY ASC (default) sorts A→Z.</p>
+        <p><strong>Expected Output columns:</strong> <code>full_name</code>, <code>email</code></p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 02</div>
+        <span class="difficulty diff-easy">Easy</span>
+        <div class="question-text">Find all students whose GPA is between 3.5 and 4.5 (inclusive). Show student_id, first_name, last_name, and gpa.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="cmt">-- Method 1: Using BETWEEN (inclusive on both ends)</span>
+<span class="kw">SELECT</span> student_id, first_name, last_name, gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> gpa <span class="kw">BETWEEN</span> <span class="num">3.5</span> <span class="kw">AND</span> <span class="num">4.5</span>
+<span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>;
+
+<span class="cmt">-- Method 2: Equivalent using comparison operators</span>
+<span class="kw">SELECT</span> student_id, first_name, last_name, gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> gpa <span class="op">&gt;=</span> <span class="num">3.5</span> <span class="kw">AND</span> gpa <span class="op">&lt;=</span> <span class="num">4.5</span>;</code></pre></div>
+        <p><strong>Note:</strong> BETWEEN is inclusive. <code>BETWEEN 3.5 AND 4.5</code> is exactly <code>gpa >= 3.5 AND gpa <= 4.5</code>.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 03</div>
+        <span class="difficulty diff-easy">Easy</span>
+        <div class="question-text">List all unique departments (dept_id values) that have at least one student enrolled. Avoid duplicates.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT DISTINCT</span> dept_id
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> dept_id <span class="kw">IS NOT NULL</span>
+<span class="kw">ORDER BY</span> dept_id;</code></pre></div>
+        <p><strong>DISTINCT</strong> eliminates duplicate values. Without it, you'd get one row per student. We also filter NULL dept_ids to avoid showing students with no department.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 04</div>
+        <span class="difficulty diff-easy">Easy</span>
+        <div class="question-text">Find all students whose first name starts with 'A' or ends with 'e'. Use pattern matching.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span> student_id, first_name, last_name
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span>
+    first_name <span class="kw">LIKE</span> <span class="str">'A%'</span>    <span class="cmt">-- starts with 'A'</span>
+    <span class="kw">OR</span> first_name <span class="kw">LIKE</span> <span class="str">'%e'</span>  <span class="cmt">-- ends with 'e' (case-sensitive in some DBMS)</span>
+<span class="kw">ORDER BY</span> first_name;
+
+<span class="cmt">-- LIKE wildcard reference:
+-- %  = zero or more characters (any)
+-- _  = exactly one character
+-- 'A%'   = starts with A
+-- '%e'   = ends with e
+-- '%ac%' = contains 'ac' anywhere
+-- '_a__' = second character is 'a', total 4 chars</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 05</div>
+        <span class="difficulty diff-easy">Easy</span>
+        <div class="question-text">Show students from dept_id 1, 2, or 4. Use IN operator instead of multiple OR conditions.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="cmt">-- Clean way using IN</span>
+<span class="kw">SELECT</span> student_id, first_name, last_name, dept_id, gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> dept_id <span class="kw">IN</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">4</span>)
+<span class="kw">ORDER BY</span> dept_id, last_name;
+
+<span class="cmt">-- Equivalent (but ugly) using OR</span>
+<span class="kw">WHERE</span> dept_id <span class="op">=</span> <span class="num">1</span> <span class="kw">OR</span> dept_id <span class="op">=</span> <span class="num">2</span> <span class="kw">OR</span> dept_id <span class="op">=</span> <span class="num">4</span>
+
+<span class="cmt">-- NOT IN: students NOT in those departments</span>
+<span class="kw">WHERE</span> dept_id <span class="kw">NOT IN</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">4</span>)</code></pre></div>
+      </div>
+    </div>
+
+  </div><!-- end qa-section level 1 -->
+
+  <hr class="section-divider">
+  <h2>9.6 SQL Practical Questions — Level 2: Aggregation &amp; Grouping</h2>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 06</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Find the total number of students, average GPA, highest GPA, and lowest GPA across the entire university.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    <span class="fn">COUNT</span>(*)                              <span class="kw">AS</span> total_students,
+    <span class="fn">COUNT</span>(gpa)                            <span class="kw">AS</span> students_with_gpa,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(gpa), <span class="num">2</span>)                   <span class="kw">AS</span> average_gpa,
+    <span class="fn">MAX</span>(gpa)                              <span class="kw">AS</span> highest_gpa,
+    <span class="fn">MIN</span>(gpa)                              <span class="kw">AS</span> lowest_gpa,
+    <span class="fn">SUM</span>(gpa)                              <span class="kw">AS</span> sum_of_all_gpas
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cmt">-- Note: COUNT(*) counts all rows including NULLs
+--       COUNT(gpa) counts only non-NULL gpa values
+-- ROUND(value, decimal_places) rounds to specified places</span></code></pre></div>
+        <p><strong>Aggregate Functions:</strong> COUNT, SUM, AVG, MAX, MIN operate on sets of values. They ignore NULL by default except COUNT(*).</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 07</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Show each department's name along with the number of students and their average GPA. Only show departments with more than 2 students. Sort by average GPA descending.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    d.dept_name,
+    <span class="fn">COUNT</span>(s.student_id)     <span class="kw">AS</span> student_count,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(s.gpa), <span class="num">2</span>)   <span class="kw">AS</span> avg_gpa
+<span class="kw">FROM</span> <span class="tbl">departments</span> d
+<span class="kw">INNER JOIN</span> <span class="tbl">students</span> s <span class="kw">ON</span> d.dept_id <span class="op">=</span> s.dept_id
+<span class="kw">GROUP BY</span> d.dept_id, d.dept_name
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(s.student_id) <span class="op">&gt;</span> <span class="num">2</span>
+<span class="kw">ORDER BY</span> avg_gpa <span class="kw">DESC</span>;
+
+<span class="cmt">-- KEY RULE: Use WHERE to filter rows BEFORE grouping
+--            Use HAVING to filter groups AFTER aggregation
+-- You CANNOT write: WHERE COUNT(s.student_id) > 2  ← WRONG!
+-- You MUST write:   HAVING COUNT(s.student_id) > 2  ← CORRECT</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 08</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Count how many male and female students there are in each department. Show dept_name, gender, and count.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    d.dept_name,
+    s.gender,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> student_count
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">GROUP BY</span> d.dept_name, s.gender
+<span class="kw">ORDER BY</span> d.dept_name, s.gender;
+
+<span class="cmt">-- Tip: GROUP BY on multiple columns creates a group for each
+-- unique combination. Here: one group per (dept, gender) pair.</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 09</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Find the year with the most student enrollments. Show the year and count.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    enrollment_year,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> students_enrolled
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">GROUP BY</span> enrollment_year
+<span class="kw">ORDER BY</span> students_enrolled <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">1</span>;  <span class="cmt">-- Gets just the top result</span>
+
+<span class="cmt">-- Alternative using subquery if you want ALL years tied for most:</span>
+<span class="kw">SELECT</span> enrollment_year, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cnt
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">GROUP BY</span> enrollment_year
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) <span class="op">=</span> (
+    <span class="kw">SELECT MAX</span>(yr_count)
+    <span class="kw">FROM</span> (<span class="kw">SELECT COUNT</span>(*) <span class="kw">AS</span> yr_count <span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">GROUP BY</span> enrollment_year) sub
+);</code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 10</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Calculate the total fees collected per semester and per year. Show semester, year, total amount, and payment count.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    <span class="fn">YEAR</span>(payment_date)              <span class="kw">AS</span> payment_year,
+    semester,
+    <span class="fn">COUNT</span>(fee_id)                   <span class="kw">AS</span> payment_count,
+    <span class="fn">SUM</span>(amount)                     <span class="kw">AS</span> total_collected,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(amount), <span class="num">2</span>)         <span class="kw">AS</span> avg_payment
+<span class="kw">FROM</span> <span class="tbl">fees</span>
+<span class="kw">WHERE</span> status <span class="op">=</span> <span class="str">'Paid'</span>
+<span class="kw">GROUP BY</span> <span class="fn">YEAR</span>(payment_date), semester
+<span class="kw">ORDER BY</span> payment_year <span class="kw">DESC</span>, semester;</code></pre></div>
+        <p>YEAR() is a date function that extracts the year part from a date. Grouping by a function expression is valid SQL.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="section-divider">
+  <h2>9.7 SQL Practical Questions — Level 3: Joins</h2>
+
+  <div class="callout definition">
+    <div class="callout-title">📖 Types of JOINs — Quick Reference</div>
+    <strong>INNER JOIN</strong> — Only rows where the join condition matches in BOTH tables<br>
+    <strong>LEFT JOIN</strong> — All rows from left table, matching from right (NULLs if no match)<br>
+    <strong>RIGHT JOIN</strong> — All rows from right table, matching from left (NULLs if no match)<br>
+    <strong>FULL OUTER JOIN</strong> — All rows from both tables (NULLs where no match)<br>
+    <strong>CROSS JOIN</strong> — Every row from left combined with every row from right (Cartesian product)<br>
+    <strong>SELF JOIN</strong> — A table joined to itself using aliases
+  </div>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 11</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">List all students with their department names and the name of their department's head lecturer. Use INNER JOIN.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Three-Table JOIN</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    <span class="fn">CONCAT</span>(s.first_name, <span class="str">' '</span>, s.last_name) <span class="kw">AS</span> student_name,
+    d.dept_name,
+    l.full_name                               <span class="kw">AS</span> dept_head
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">INNER JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">INNER JOIN</span> <span class="tbl">lecturers</span> l  <span class="kw">ON</span> d.head_id <span class="op">=</span> l.lecturer_id
+<span class="kw">ORDER BY</span> d.dept_name, student_name;
+
+<span class="cmt">-- This joins 3 tables:
+-- students → departments  (on dept_id)
+-- departments → lecturers (on head_id)
+-- Only students with a valid department AND a dept head are shown</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 12</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">List ALL departments, and for each show how many students are enrolled (including departments with ZERO students). Use LEFT JOIN.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — LEFT JOIN for complete departments list</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    d.dept_name,
+    d.building,
+    <span class="fn">COALESCE</span>(<span class="fn">COUNT</span>(s.student_id), <span class="num">0</span>) <span class="kw">AS</span> student_count
+<span class="kw">FROM</span> <span class="tbl">departments</span> d
+<span class="kw">LEFT JOIN</span> <span class="tbl">students</span> s <span class="kw">ON</span> d.dept_id <span class="op">=</span> s.dept_id
+<span class="kw">GROUP BY</span> d.dept_id, d.dept_name, d.building
+<span class="kw">ORDER BY</span> student_count <span class="kw">DESC</span>;
+
+<span class="cmt">-- LEFT JOIN keeps ALL departments even if no students match
+-- COUNT(s.student_id) returns 0 (not NULL) for empty depts
+-- COALESCE(x, 0) returns 0 if x is NULL — safe pattern</span></code></pre></div>
+        <p><strong>When to use LEFT JOIN:</strong> Whenever you need ALL records from one table, regardless of whether there's a match in the other. Classic use case: "show all X, and if Y exists for it, show that too."</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 13</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Find all students who have NEVER enrolled in any course. (Show students with no enrollment records.)</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Anti-Join Pattern</div></div>
+        <pre><code><span class="cmt">-- Method 1: LEFT JOIN + IS NULL (Anti-join — most efficient)</span>
+<span class="kw">SELECT</span>
+    s.student_id,
+    <span class="fn">CONCAT</span>(s.first_name, <span class="str">' '</span>, s.last_name) <span class="kw">AS</span> student_name,
+    s.email
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">LEFT JOIN</span> <span class="tbl">enrollments</span> e <span class="kw">ON</span> s.student_id <span class="op">=</span> e.student_id
+<span class="kw">WHERE</span> e.enrollment_id <span class="kw">IS NULL</span>   <span class="cmt">-- no match found = never enrolled</span>
+<span class="kw">ORDER BY</span> s.last_name;
+
+<span class="cmt">-- Method 2: NOT EXISTS subquery (equally correct)</span>
+<span class="kw">SELECT</span> student_id, first_name, last_name
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span>
+    <span class="kw">FROM</span> <span class="tbl">enrollments</span> e
+    <span class="kw">WHERE</span> e.student_id <span class="op">=</span> s.student_id
+);
+
+<span class="cmt">-- Method 3: NOT IN (use with caution — slow on large tables, fails with NULLs)</span>
+<span class="kw">SELECT</span> student_id, first_name, last_name
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> student_id <span class="kw">NOT IN</span> (
+    <span class="kw">SELECT DISTINCT</span> student_id <span class="kw">FROM</span> <span class="tbl">enrollments</span>
+);</code></pre></div>
+        <p><strong>The Anti-Join is one of the most important patterns in SQL.</strong> The LEFT JOIN + IS NULL pattern is generally the most efficient across all major DBMS.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 14</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">For each course, show the course name, the lecturer teaching it, the number of students enrolled, and the average marks. Only show courses with at least 5 students enrolled.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Four-Table JOIN with Aggregation</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    c.course_code,
+    c.course_name,
+    l.full_name                        <span class="kw">AS</span> lecturer_name,
+    d.dept_name,
+    <span class="fn">COUNT</span>(e.enrollment_id)             <span class="kw">AS</span> enrolled_students,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(e.marks), <span class="num">1</span>)           <span class="kw">AS</span> avg_marks,
+    <span class="fn">MAX</span>(e.marks)                       <span class="kw">AS</span> highest_mark,
+    <span class="fn">MIN</span>(e.marks)                       <span class="kw">AS</span> lowest_mark
+<span class="kw">FROM</span> <span class="tbl">courses</span> c
+<span class="kw">INNER JOIN</span> <span class="tbl">lecturers</span>   l <span class="kw">ON</span> c.lecturer_id <span class="op">=</span> l.lecturer_id
+<span class="kw">INNER JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> c.dept_id     <span class="op">=</span> d.dept_id
+<span class="kw">INNER JOIN</span> <span class="tbl">enrollments</span> e <span class="kw">ON</span> c.course_id   <span class="op">=</span> e.course_id
+<span class="kw">GROUP BY</span>
+    c.course_id, c.course_code, c.course_name,
+    l.full_name, d.dept_name
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(e.enrollment_id) <span class="op">&gt;=</span> <span class="num">5</span>
+<span class="kw">ORDER BY</span> enrolled_students <span class="kw">DESC</span>;</code></pre></div>
+        <p>When joining 4+ tables, always join step by step and visualize the intermediate result. GROUP BY must include all non-aggregated SELECT columns.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 15</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Using a SELF JOIN, find pairs of lecturers who work in the SAME department. Each pair should appear only once.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Self Join</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    l1.full_name    <span class="kw">AS</span> lecturer_1,
+    l2.full_name    <span class="kw">AS</span> lecturer_2,
+    d.dept_name
+<span class="kw">FROM</span> <span class="tbl">lecturers</span> l1
+<span class="kw">INNER JOIN</span> <span class="tbl">lecturers</span>   l2 <span class="kw">ON</span> l1.dept_id <span class="op">=</span> l2.dept_id
+                          <span class="kw">AND</span> l1.lecturer_id <span class="op">&lt;</span> l2.lecturer_id  <span class="cmt">-- prevents duplicates &amp; self-pairs</span>
+<span class="kw">INNER JOIN</span> <span class="tbl">departments</span> d  <span class="kw">ON</span> l1.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">ORDER BY</span> d.dept_name;
+
+<span class="cmt">-- The condition l1.lecturer_id < l2.lecturer_id is crucial:
+-- Without it: (Alice, Bob) AND (Bob, Alice) AND (Alice, Alice) appear
+-- With < :   only (Alice, Bob) appears, no self-pairs, no duplicates</span></code></pre></div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="section-divider">
+  <h2>9.8 SQL Practical Questions — Level 4: Subqueries</h2>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 16</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Find all students whose GPA is above the university-wide average GPA.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Scalar Subquery in WHERE</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    first_name,
+    last_name,
+    gpa,
+    gpa <span class="op">-</span> (<span class="kw">SELECT</span> <span class="fn">AVG</span>(gpa) <span class="kw">FROM</span> <span class="tbl">students</span>) <span class="kw">AS</span> above_average_by
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> gpa <span class="op">&gt;</span> (<span class="kw">SELECT</span> <span class="fn">AVG</span>(gpa) <span class="kw">FROM</span> <span class="tbl">students</span>)
+<span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>;
+
+<span class="cmt">-- The subquery (SELECT AVG(gpa) FROM students) runs ONCE
+-- and returns a single value. This is a "scalar subquery".
+-- It can appear in SELECT, WHERE, and HAVING clauses.</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 17</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Find the top 3 students (by GPA) in EACH department using a correlated subquery.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Correlated Subquery</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    s1.first_name, s1.last_name,
+    s1.gpa, d.dept_name
+<span class="kw">FROM</span> <span class="tbl">students</span> s1
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s1.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">WHERE</span> (
+    <span class="kw">SELECT COUNT</span>(*) <span class="kw">FROM</span> <span class="tbl">students</span> s2
+    <span class="kw">WHERE</span> s2.dept_id <span class="op">=</span> s1.dept_id  <span class="cmt">-- correlated: references outer query</span>
+      <span class="kw">AND</span> s2.gpa <span class="op">&gt;</span> s1.gpa
+) <span class="op">&lt;</span> <span class="num">3</span>   <span class="cmt">-- fewer than 3 students have higher GPA = top 3</span>
+<span class="kw">ORDER BY</span> d.dept_name, s1.gpa <span class="kw">DESC</span>;
+
+<span class="cmt">-- Modern alternative using window functions (cleaner):</span>
+<span class="kw">SELECT</span> first_name, last_name, gpa, dept_name
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span>
+        s.first_name, s.last_name, s.gpa, d.dept_name,
+        <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> s.dept_id <span class="kw">ORDER BY</span> s.gpa <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+    <span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id <span class="op">=</span> d.dept_id
+) ranked
+<span class="kw">WHERE</span> rnk <span class="op">&lt;=</span> <span class="num">3</span>;</code></pre></div>
+        <p>A <strong>correlated subquery</strong> references a column from the outer query (s1.dept_id, s1.gpa). It runs once for EACH row of the outer query, making it potentially slow on large tables. Window functions are the modern, efficient alternative.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 18</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Find all students who are enrolled in ALL courses offered by their own department. (Find students taking every course from their dept.)</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Relational Division with NOT EXISTS</div></div>
+        <pre><code><span class="cmt">-- "For every course in student's dept, there exists an enrollment"
+-- Equivalent: no course in their dept that they haven't taken</span>
+<span class="kw">SELECT DISTINCT</span>
+    s.student_id,
+    <span class="fn">CONCAT</span>(s.first_name, <span class="str">' '</span>, s.last_name) <span class="kw">AS</span> student_name,
+    d.dept_name
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="cmt">-- Find any course in student's dept</span>
+    <span class="kw">SELECT</span> c.course_id <span class="kw">FROM</span> <span class="tbl">courses</span> c
+    <span class="kw">WHERE</span> c.dept_id <span class="op">=</span> s.dept_id
+    <span class="kw">AND NOT EXISTS</span> (
+        <span class="cmt">-- that the student hasn't enrolled in</span>
+        <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">enrollments</span> e
+        <span class="kw">WHERE</span> e.student_id <span class="op">=</span> s.student_id
+          <span class="kw">AND</span> e.course_id  <span class="op">=</span> c.course_id
+    )
+);</code></pre></div>
+        <p>This is called <strong>Relational Division</strong> — the most complex SQL pattern. Double NOT EXISTS is the standard approach. Read it as: "no course exists that the student has NOT taken."</p>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="section-divider">
+  <h2>9.9 SQL Practical Questions — Level 5: Advanced Techniques</h2>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 19 — CTEs</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Using a Common Table Expression (CTE), find all lecturers who earn more than their department's average salary. Show the lecturer name, their salary, and the dept average.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — WITH CTE</div></div>
+        <pre><code><span class="kw">WITH</span> dept_avg_salary <span class="kw">AS</span> (
+    <span class="cmt">-- Step 1: Calculate average salary per department</span>
+    <span class="kw">SELECT</span>
+        dept_id,
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(salary), <span class="num">2</span>) <span class="kw">AS</span> avg_dept_salary,
+        <span class="fn">COUNT</span>(*)              <span class="kw">AS</span> lecturer_count
+    <span class="kw">FROM</span> <span class="tbl">lecturers</span>
+    <span class="kw">GROUP BY</span> dept_id
+)
+<span class="cmt">-- Step 2: Use the CTE in the main query</span>
+<span class="kw">SELECT</span>
+    l.full_name,
+    l.salary,
+    l.rank,
+    d.dept_name,
+    das.avg_dept_salary,
+    l.salary <span class="op">-</span> das.avg_dept_salary <span class="kw">AS</span> above_dept_avg
+<span class="kw">FROM</span> <span class="tbl">lecturers</span> l
+<span class="kw">JOIN</span> <span class="tbl">departments</span>    d   <span class="kw">ON</span> l.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">JOIN</span> dept_avg_salary das <span class="kw">ON</span> l.dept_id <span class="op">=</span> das.dept_id
+<span class="kw">WHERE</span> l.salary <span class="op">&gt;</span> das.avg_dept_salary
+<span class="kw">ORDER BY</span> above_dept_avg <span class="kw">DESC</span>;
+
+<span class="cmt">-- CTEs (WITH clauses) improve readability by naming subqueries
+-- They can reference each other: WITH cte1 AS (...), cte2 AS (... cte1 ...)</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 20 — Window Functions</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Rank all students within their department by GPA (highest = rank 1), and show each student's GPA percentile within their department using PERCENT_RANK().</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Window Functions</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    d.dept_name,
+    <span class="fn">CONCAT</span>(s.first_name, <span class="str">' '</span>, s.last_name)  <span class="kw">AS</span> student_name,
+    s.gpa,
+    <span class="cmt">-- RANK: same rank for ties, gaps after ties (1,1,3,4)</span>
+    <span class="fn">RANK</span>()       <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> s.dept_id <span class="kw">ORDER BY</span> s.gpa <span class="kw">DESC</span>) <span class="kw">AS</span> dept_rank,
+    <span class="cmt">-- DENSE_RANK: same rank for ties, no gaps (1,1,2,3)</span>
+    <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> s.dept_id <span class="kw">ORDER BY</span> s.gpa <span class="kw">DESC</span>) <span class="kw">AS</span> dense_dept_rank,
+    <span class="cmt">-- ROW_NUMBER: unique sequential number, no ties</span>
+    <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> s.dept_id <span class="kw">ORDER BY</span> s.gpa <span class="kw">DESC</span>) <span class="kw">AS</span> row_num,
+    <span class="cmt">-- PERCENT_RANK: 0 to 1, where you stand percentile-wise</span>
+    <span class="fn">ROUND</span>(<span class="fn">PERCENT_RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> s.dept_id <span class="kw">ORDER BY</span> s.gpa), <span class="num">3</span>) <span class="kw">AS</span> percentile,
+    <span class="cmt">-- LAG/LEAD: access previous/next row's value</span>
+    <span class="fn">LAG</span>(s.gpa, <span class="num">1</span>) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> s.dept_id <span class="kw">ORDER BY</span> s.gpa <span class="kw">DESC</span>) <span class="kw">AS</span> prev_rank_gpa
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">ORDER BY</span> d.dept_name, dept_rank;
+
+<span class="cmt">-- Window function syntax: function() OVER (PARTITION BY ... ORDER BY ...)
+-- PARTITION BY: divides rows into groups (like GROUP BY but keeps all rows)
+-- ORDER BY: defines order WITHIN each partition</span></code></pre></div>
+        <p>Window functions are <strong>the most powerful feature of modern SQL</strong>. They compute values across a "window" of rows related to the current row — without collapsing rows like GROUP BY does.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 21 — Running Totals</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Show monthly cumulative (running total) fee collection using window functions.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Running Total with Window Function</div></div>
+        <pre><code><span class="kw">WITH</span> monthly_fees <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        <span class="fn">DATE_FORMAT</span>(payment_date, <span class="str">'%Y-%m'</span>)  <span class="kw">AS</span> month,
+        <span class="fn">SUM</span>(amount)                          <span class="kw">AS</span> monthly_total
+    <span class="kw">FROM</span> <span class="tbl">fees</span>
+    <span class="kw">WHERE</span> status <span class="op">=</span> <span class="str">'Paid'</span>
+    <span class="kw">GROUP BY</span> <span class="fn">DATE_FORMAT</span>(payment_date, <span class="str">'%Y-%m'</span>)
+)
+<span class="kw">SELECT</span>
+    month,
+    monthly_total,
+    <span class="fn">SUM</span>(monthly_total) <span class="kw">OVER</span> (
+        <span class="kw">ORDER BY</span> month
+        <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>
+    ) <span class="kw">AS</span> cumulative_total
+<span class="kw">FROM</span> monthly_fees
+<span class="kw">ORDER BY</span> month;</code></pre></div>
+        <p><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> defines the window frame: from the very first row up to the current row — perfect for running totals.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 22 — PIVOT</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Create a pivot table showing the number of students enrolled in each semester (Semester I, Semester II) per year, with years as rows.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Conditional Aggregation (PIVOT)</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    year,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> semester <span class="op">=</span> <span class="str">'Semester I'</span>  <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> semester_1_enrollments,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> semester <span class="op">=</span> <span class="str">'Semester II'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> semester_2_enrollments,
+    <span class="fn">COUNT</span>(*)                                                      <span class="kw">AS</span> total_enrollments
+<span class="kw">FROM</span> <span class="tbl">enrollments</span>
+<span class="kw">GROUP BY</span> year
+<span class="kw">ORDER BY</span> year;
+
+<span class="cmt">-- CASE WHEN is like an IF-ELSE in SQL:
+-- CASE
+--   WHEN condition1 THEN result1
+--   WHEN condition2 THEN result2
+--   ELSE default_result
+-- END
+-- SUM(CASE WHEN ... THEN 1 ELSE 0 END) = conditional COUNT</span></code></pre></div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="section-divider">
+  <h2>9.10 SQL Practical Questions — Level 6: Views, Indexes &amp; Stored Procedures</h2>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 23 — Views</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Create a view called student_academic_report that shows each student's name, department, enrollment year, GPA, and their GPA rank within the university. Then query the view for students with rank ≤ 5.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Creating &amp; Using Views</div></div>
+        <pre><code><span class="cmt">-- CREATE the view</span>
+<span class="kw">CREATE VIEW</span> student_academic_report <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    s.student_id,
+    <span class="fn">CONCAT</span>(s.first_name, <span class="str">' '</span>, s.last_name)  <span class="kw">AS</span> student_name,
+    d.dept_name,
+    s.enrollment_year,
+    s.gpa,
+    <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> s.gpa <span class="kw">DESC</span>)     <span class="kw">AS</span> university_rank,
+    <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> s.dept_id <span class="kw">ORDER BY</span> s.gpa <span class="kw">DESC</span>) <span class="kw">AS</span> dept_rank
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id <span class="op">=</span> d.dept_id;
+
+<span class="cmt">-- USE the view like a regular table</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> student_academic_report
+<span class="kw">WHERE</span> university_rank <span class="op">&lt;=</span> <span class="num">5</span>
+<span class="kw">ORDER BY</span> university_rank;
+
+<span class="cmt">-- Modify the view</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> student_academic_report <span class="kw">AS</span> ...;
+
+<span class="cmt">-- Drop the view</span>
+<span class="kw">DROP VIEW IF EXISTS</span> student_academic_report;
+
+<span class="cmt">-- Views DO NOT store data — they store the query
+-- Every time you SELECT from a view, the underlying query runs</span></code></pre></div>
+        <p><strong>Views</strong> provide security (hide sensitive columns), simplify complex queries, and create reusable query definitions. They are virtual tables — the data comes from the underlying tables.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 24 — Indexes</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Create appropriate indexes on the students table to speed up common queries: searching by email, filtering by dept_id and enrollment_year, and sorting by GPA.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Index Creation</div></div>
+        <pre><code><span class="cmt">-- 1. Unique index on email (enforces uniqueness + fast lookup)</span>
+<span class="kw">CREATE UNIQUE INDEX</span> idx_students_email
+    <span class="kw">ON</span> <span class="tbl">students</span> (email);
+
+<span class="cmt">-- 2. Composite index for dept_id + enrollment_year queries</span>
+<span class="cmt">--    Best for: WHERE dept_id = ? AND enrollment_year = ?</span>
+<span class="kw">CREATE INDEX</span> idx_students_dept_year
+    <span class="kw">ON</span> <span class="tbl">students</span> (dept_id, enrollment_year);
+
+<span class="cmt">-- 3. Index on GPA for range queries and sorting</span>
+<span class="kw">CREATE INDEX</span> idx_students_gpa
+    <span class="kw">ON</span> <span class="tbl">students</span> (gpa <span class="kw">DESC</span>);
+
+<span class="cmt">-- 4. Covering index: includes extra columns to avoid table lookup</span>
+<span class="kw">CREATE INDEX</span> idx_students_dept_gpa_name
+    <span class="kw">ON</span> <span class="tbl">students</span> (dept_id, gpa, first_name, last_name);
+
+<span class="cmt">-- View existing indexes</span>
+<span class="kw">SHOW INDEX FROM</span> <span class="tbl">students</span>;
+
+<span class="cmt">-- Drop an index</span>
+<span class="kw">DROP INDEX</span> idx_students_gpa <span class="kw">ON</span> <span class="tbl">students</span>;
+
+<span class="cmt">-- Index rules:
+-- ✓ Create on columns used in WHERE, JOIN, ORDER BY
+-- ✓ Composite indexes: most selective column first
+-- ✗ Don't over-index: each index slows down INSERT/UPDATE/DELETE
+-- ✗ Don't index columns with very few distinct values (e.g., gender)</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 25 — Stored Procedure</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Create a stored procedure called get_department_report that accepts a department name as a parameter and returns all statistics about that department's students and lecturers.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Stored Procedure</div></div>
+        <pre><code><span class="kw">DELIMITER</span> $$
+
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">get_department_report</span>(
+    <span class="kw">IN</span>  p_dept_name    <span class="fn">VARCHAR</span>(<span class="num">100</span>),
+    <span class="kw">OUT</span> p_student_count <span class="fn">INT</span>,
+    <span class="kw">OUT</span> p_avg_gpa       <span class="fn">DECIMAL</span>(<span class="num">4</span>,<span class="num">2</span>)
+)
+<span class="kw">BEGIN</span>
+    <span class="cmt">-- Declare a variable</span>
+    <span class="kw">DECLARE</span> v_dept_id <span class="fn">INT</span>;
+
+    <span class="cmt">-- Get the dept_id</span>
+    <span class="kw">SELECT</span> dept_id <span class="kw">INTO</span> v_dept_id
+    <span class="kw">FROM</span> <span class="tbl">departments</span>
+    <span class="kw">WHERE</span> dept_name <span class="op">=</span> p_dept_name
+    <span class="kw">LIMIT</span> <span class="num">1</span>;
+
+    <span class="cmt">-- Get student stats</span>
+    <span class="kw">SELECT</span>
+        <span class="fn">COUNT</span>(*),
+        <span class="fn">ROUND</span>(<span class="fn">AVG</span>(gpa), <span class="num">2</span>)
+    <span class="kw">INTO</span> p_student_count, p_avg_gpa
+    <span class="kw">FROM</span> <span class="tbl">students</span>
+    <span class="kw">WHERE</span> dept_id <span class="op">=</span> v_dept_id;
+
+    <span class="cmt">-- Return full student list for that dept</span>
+    <span class="kw">SELECT</span>
+        <span class="fn">CONCAT</span>(first_name, <span class="str">' '</span>, last_name) <span class="kw">AS</span> student_name,
+        gpa, enrollment_year, gender
+    <span class="kw">FROM</span> <span class="tbl">students</span>
+    <span class="kw">WHERE</span> dept_id <span class="op">=</span> v_dept_id
+    <span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>;
+
+    <span class="cmt">-- Return lecturer list</span>
+    <span class="kw">SELECT</span>
+        full_name, rank, salary, hire_date
+    <span class="kw">FROM</span> <span class="tbl">lecturers</span>
+    <span class="kw">WHERE</span> dept_id <span class="op">=</span> v_dept_id
+    <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;
+
+<span class="kw">END</span>$$
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Call the procedure:</span>
+<span class="kw">CALL</span> <span class="fn">get_department_report</span>(<span class="str">'Computer Science'</span>, @student_count, @avg_gpa);
+<span class="kw">SELECT</span> @student_count, @avg_gpa;  <span class="cmt">-- retrieve OUT params</span></code></pre></div>
+        <p>Stored procedures live inside the database and can be called by any application or user with the right permissions. They reduce network traffic, improve security, and enable code reuse.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="section-divider">
+  <h2>9.11 SQL Practical Questions — Level 7: More Real-World Challenges</h2>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 26</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Find students who have paid fees in 'Semester I' 2024 but have NOT paid for 'Semester II' 2024. (Unpaid Semester II students.)</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    s.student_id,
+    <span class="fn">CONCAT</span>(s.first_name, <span class="str">' '</span>, s.last_name) <span class="kw">AS</span> student_name,
+    d.dept_name,
+    s.email
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id <span class="op">=</span> d.dept_id
+<span class="kw">WHERE</span>
+    <span class="cmt">-- Has paid Semester I 2024</span>
+    s.student_id <span class="kw">IN</span> (
+        <span class="kw">SELECT</span> student_id <span class="kw">FROM</span> <span class="tbl">fees</span>
+        <span class="kw">WHERE</span> semester <span class="op">=</span> <span class="str">'Semester I'</span>
+          <span class="kw">AND</span> <span class="fn">YEAR</span>(payment_date) <span class="op">=</span> <span class="num">2024</span>
+          <span class="kw">AND</span> status <span class="op">=</span> <span class="str">'Paid'</span>
+    )
+    <span class="kw">AND</span>
+    <span class="cmt">-- Has NOT paid Semester II 2024</span>
+    s.student_id <span class="kw">NOT IN</span> (
+        <span class="kw">SELECT</span> student_id <span class="kw">FROM</span> <span class="tbl">fees</span>
+        <span class="kw">WHERE</span> semester <span class="op">=</span> <span class="str">'Semester II'</span>
+          <span class="kw">AND</span> <span class="fn">YEAR</span>(payment_date) <span class="op">=</span> <span class="num">2024</span>
+          <span class="kw">AND</span> status <span class="op">=</span> <span class="str">'Paid'</span>
+    )
+<span class="kw">ORDER BY</span> d.dept_name, s.last_name;</code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 27 — UPDATE with JOIN</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Update the grades of all students in the 'Computer Science' department: any student with marks ≥ 80 gets grade 'A', 70-79 gets 'B', 60-69 gets 'C', below 60 gets 'F'.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — UPDATE with CASE</div></div>
+        <pre><code><span class="kw">UPDATE</span> <span class="tbl">enrollments</span> e
+<span class="kw">JOIN</span> <span class="tbl">students</span>    s <span class="kw">ON</span> e.student_id <span class="op">=</span> s.student_id
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id    <span class="op">=</span> d.dept_id
+<span class="kw">SET</span> e.grade <span class="op">=</span> <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> e.marks <span class="op">&gt;=</span> <span class="num">80</span> <span class="kw">THEN</span> <span class="str">'A'</span>
+    <span class="kw">WHEN</span> e.marks <span class="op">&gt;=</span> <span class="num">70</span> <span class="kw">THEN</span> <span class="str">'B'</span>
+    <span class="kw">WHEN</span> e.marks <span class="op">&gt;=</span> <span class="num">60</span> <span class="kw">THEN</span> <span class="str">'C'</span>
+    <span class="kw">ELSE</span> <span class="str">'F'</span>
+<span class="kw">END</span>
+<span class="kw">WHERE</span>
+    d.dept_name <span class="op">=</span> <span class="str">'Computer Science'</span>
+    <span class="kw">AND</span> e.marks <span class="kw">IS NOT NULL</span>;
+
+<span class="cmt">-- Always run a SELECT first to see what will be affected:
+-- SELECT e.*, d.dept_name FROM enrollments e
+-- JOIN students s ON e.student_id = s.student_id
+-- JOIN departments d ON s.dept_id = d.dept_id
+-- WHERE d.dept_name = 'Computer Science' AND e.marks IS NOT NULL;</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 28 — DELETE with Subquery</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Delete all enrollment records for students who have graduated (enrolled before 2021) AND whose grade was 'F' in ALL their courses (failed everything).</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Careful DELETE</div></div>
+        <pre><code><span class="cmt">-- STEP 1: Always SELECT first to verify what will be deleted</span>
+<span class="kw">SELECT DISTINCT</span> e.student_id, <span class="fn">COUNT</span>(e.enrollment_id) <span class="kw">AS</span> records_to_delete
+<span class="kw">FROM</span> <span class="tbl">enrollments</span> e
+<span class="kw">JOIN</span> <span class="tbl">students</span> s <span class="kw">ON</span> e.student_id <span class="op">=</span> s.student_id
+<span class="kw">WHERE</span>
+    s.enrollment_year <span class="op">&lt;</span> <span class="num">2021</span>
+    <span class="kw">AND NOT EXISTS</span> (
+        <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">enrollments</span> e2
+        <span class="kw">WHERE</span> e2.student_id <span class="op">=</span> e.student_id
+          <span class="kw">AND</span> e2.grade <span class="op">!=</span> <span class="str">'F'</span>   <span class="cmt">-- no non-F grades exist</span>
+    )
+<span class="kw">GROUP BY</span> e.student_id;
+
+<span class="cmt">-- STEP 2: Delete (in MySQL, can't DELETE from table referenced in subquery directly)</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">enrollments</span>
+<span class="kw">WHERE</span> student_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> student_id <span class="kw">FROM</span> (
+        <span class="kw">SELECT DISTINCT</span> e.student_id
+        <span class="kw">FROM</span> <span class="tbl">enrollments</span> e
+        <span class="kw">JOIN</span> <span class="tbl">students</span> s <span class="kw">ON</span> e.student_id <span class="op">=</span> s.student_id
+        <span class="kw">WHERE</span> s.enrollment_year <span class="op">&lt;</span> <span class="num">2021</span>
+          <span class="kw">AND NOT EXISTS</span> (
+              <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">enrollments</span> e2
+              <span class="kw">WHERE</span> e2.student_id <span class="op">=</span> e.student_id <span class="kw">AND</span> e2.grade <span class="op">!=</span> <span class="str">'F'</span>
+          )
+    ) subq
+);</code></pre></div>
+        <p><strong>Golden Rule of DELETE:</strong> Always write the equivalent SELECT query first. Confirm the results. Then replace SELECT ... FROM with DELETE FROM. Wrap in a transaction for safety.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 29 — Transactions</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Write a transaction that safely transfers a student from one department to another, ensuring both the student record updates AND a log entry is created. Rollback if anything fails.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Transaction with Error Handling</div></div>
+        <pre><code><span class="cmt">-- First, create a transfer log table</span>
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> <span class="tbl">dept_transfer_log</span> (
+    log_id        <span class="fn">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    student_id    <span class="fn">INT</span>,
+    from_dept_id  <span class="fn">INT</span>,
+    to_dept_id    <span class="fn">INT</span>,
+    transfer_date <span class="fn">DATETIME</span> <span class="kw">DEFAULT</span> <span class="fn">NOW</span>(),
+    transferred_by <span class="fn">VARCHAR</span>(<span class="num">100</span>)
+);
+
+<span class="cmt">-- The Transaction</span>
+<span class="kw">START TRANSACTION</span>;
+
+<span class="cmt">-- Step 1: Log the old department before change</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">dept_transfer_log</span> (student_id, from_dept_id, to_dept_id, transferred_by)
+<span class="kw">SELECT</span> student_id, dept_id, <span class="num">2</span>, <span class="str">'Admin User'</span>
+<span class="kw">FROM</span> <span class="tbl">students</span> <span class="kw">WHERE</span> student_id <span class="op">=</span> <span class="num">5</span>;
+
+<span class="cmt">-- Step 2: Update the student's department</span>
+<span class="kw">UPDATE</span> <span class="tbl">students</span>
+<span class="kw">SET</span> dept_id <span class="op">=</span> <span class="num">2</span>   <span class="cmt">-- transfer to Information Technology</span>
+<span class="kw">WHERE</span> student_id <span class="op">=</span> <span class="num">5</span>;
+
+<span class="cmt">-- Step 3: Verify the update happened correctly</span>
+<span class="cmt">-- (In application code, check row count = 1)</span>
+
+<span class="cmt">-- Step 4: Commit if everything is fine</span>
+<span class="kw">COMMIT</span>;
+
+<span class="cmt">-- OR if something went wrong:</span>
+<span class="cmt">-- ROLLBACK;  -- Undoes everything back to START TRANSACTION</span></code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 30 — Complex Report</div>
+        <span class="difficulty diff-hard">Hard</span>
+        <div class="question-text">Generate a complete student transcript: for a given student_id, show all courses taken, marks, grade, lecturers, credits, and a running GPA calculation across all semesters.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Complete Answer</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Student Transcript Query</div></div>
+        <pre><code><span class="kw">WITH</span> student_courses <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        e.year,
+        e.semester,
+        c.course_code,
+        c.course_name,
+        c.credits,
+        l.full_name     <span class="kw">AS</span> lecturer,
+        e.marks,
+        e.grade,
+        <span class="cmt">-- Grade points: A=5, B=4, C=3, D=2, F=0</span>
+        <span class="kw">CASE</span> e.grade
+            <span class="kw">WHEN</span> <span class="str">'A'</span>  <span class="kw">THEN</span> <span class="num">5.0</span>
+            <span class="kw">WHEN</span> <span class="str">'B'</span>  <span class="kw">THEN</span> <span class="num">4.0</span>
+            <span class="kw">WHEN</span> <span class="str">'C'</span>  <span class="kw">THEN</span> <span class="num">3.0</span>
+            <span class="kw">WHEN</span> <span class="str">'D'</span>  <span class="kw">THEN</span> <span class="num">2.0</span>
+            <span class="kw">ELSE</span> <span class="num">0.0</span>
+        <span class="kw">END</span>             <span class="kw">AS</span> grade_points
+    <span class="kw">FROM</span> <span class="tbl">enrollments</span> e
+    <span class="kw">JOIN</span> <span class="tbl">courses</span>   c <span class="kw">ON</span> e.course_id   <span class="op">=</span> c.course_id
+    <span class="kw">JOIN</span> <span class="tbl">lecturers</span> l <span class="kw">ON</span> c.lecturer_id <span class="op">=</span> l.lecturer_id
+    <span class="kw">WHERE</span> e.student_id <span class="op">=</span> <span class="num">1</span>  <span class="cmt">-- Change to desired student_id</span>
+)
+<span class="kw">SELECT</span>
+    year,
+    semester,
+    course_code,
+    course_name,
+    credits,
+    lecturer,
+    marks,
+    grade,
+    grade_points,
+    <span class="cmt">-- Running GPA = SUM(grade_points * credits) / SUM(credits)</span>
+    <span class="fn">ROUND</span>(
+        <span class="fn">SUM</span>(grade_points <span class="op">*</span> credits) <span class="kw">OVER</span> (
+            <span class="kw">ORDER BY</span> year, semester, course_code
+            <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>
+        )
+        <span class="op">/</span>
+        <span class="fn">SUM</span>(credits) <span class="kw">OVER</span> (
+            <span class="kw">ORDER BY</span> year, semester, course_code
+            <span class="kw">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>
+        ), <span class="num">2</span>
+    )                   <span class="kw">AS</span> cumulative_gpa
+<span class="kw">FROM</span> student_courses
+<span class="kw">ORDER BY</span> year, semester, course_code;</code></pre></div>
+        <p>This query demonstrates the power of combining CTEs with window functions. The running GPA calculation uses weighted averages where credits are the weights.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ADDITIONAL QUICK QUESTIONS -->
+  <hr class="section-divider">
+  <h2>9.12 Quick-Fire SQL Challenges (Questions 31–50)</h2>
+
+  <div class="callout insight">
+    <div class="callout-title">💡 Practice Mode</div>
+    The questions below are stated concisely. Try to write the query yourself BEFORE reading the answer. Cover the answer box, write your query, then reveal. This is how SQL mastery is built.
+  </div>
+
+  <div class="qa-section">
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 31</div>
+        <span class="difficulty diff-easy">Easy</span>
+        <div class="question-text">Show the 5 students with the highest GPA.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Answer</div>
+        <div class="code-block" style="margin:0"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span> first_name, last_name, gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">5</span>;</code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 32</div>
+        <span class="difficulty diff-easy">Easy</span>
+        <div class="question-text">Find the second-highest GPA in the students table (without using LIMIT offset).</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Answer</div>
+        <div class="code-block" style="margin:0"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT MAX</span>(gpa) <span class="kw">AS</span> second_highest_gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> gpa <span class="op">&lt;</span> (<span class="kw">SELECT MAX</span>(gpa) <span class="kw">FROM</span> <span class="tbl">students</span>);
+
+<span class="cmt">-- Alternative using window function:</span>
+<span class="kw">SELECT DISTINCT</span> gpa
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">ORDER BY</span> gpa <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">1</span> <span class="kw">OFFSET</span> <span class="num">1</span>;</code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 33</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Find duplicate email addresses in the students table (if any exist).</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Answer</div>
+        <div class="code-block" style="margin:0"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span> email, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> occurrences
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">GROUP BY</span> email
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) <span class="op">&gt;</span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> occurrences <span class="kw">DESC</span>;</code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 34</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Calculate each student's age as of today using their date_of_birth.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Answer</div>
+        <div class="code-block" style="margin:0"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">SELECT</span>
+    first_name, last_name, date_of_birth,
+    <span class="fn">TIMESTAMPDIFF</span>(<span class="kw">YEAR</span>, date_of_birth, <span class="fn">CURDATE</span>()) <span class="kw">AS</span> age
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">ORDER BY</span> date_of_birth;</code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Question 35</div>
+        <span class="difficulty diff-medium">Medium</span>
+        <div class="question-text">Show departments with a budget above the median department budget.</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Answer</div>
+        <div class="code-block" style="margin:0"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL</div></div>
+        <pre><code><span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> budget,
+        <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> budget)                  <span class="kw">AS</span> rn,
+        <span class="fn">COUNT</span>(*) <span class="kw">OVER</span> ()                                      <span class="kw">AS</span> total
+    <span class="kw">FROM</span> <span class="tbl">departments</span>
+),
+median_val <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(budget) <span class="kw">AS</span> median_budget
+    <span class="kw">FROM</span> ranked
+    <span class="kw">WHERE</span> rn <span class="kw">BETWEEN</span> (total/<span class="num">2</span>) <span class="kw">AND</span> (total/<span class="num">2</span> <span class="op">+</span> <span class="num">1</span>)
+)
+<span class="kw">SELECT</span> dept_name, budget, m.median_budget
+<span class="kw">FROM</span> <span class="tbl">departments</span> d, median_val m
+<span class="kw">WHERE</span> d.budget <span class="op">&gt;</span> m.median_budget;</code></pre></div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="question-box">
+        <div class="question-number">Questions 36–50 Bonus Set</div>
+        <span class="difficulty diff-hard">Mixed Difficulty</span>
+        <div class="question-text">Write queries for each of the following scenarios using the university database:</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-label">✓ Challenge Answers</div>
+        <div class="code-block" style="margin:0 0 16px"><div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><div class="code-lang">SQL — Bonus Questions 36–50</div></div>
+        <pre><code><span class="cmt">-- Q36: Lecturers hired in the last 5 years</span>
+<span class="kw">SELECT</span> full_name, hire_date, rank
+<span class="kw">FROM</span> <span class="tbl">lecturers</span>
+<span class="kw">WHERE</span> hire_date <span class="op">&gt;=</span> <span class="fn">DATE_SUB</span>(<span class="fn">CURDATE</span>(), <span class="kw">INTERVAL</span> <span class="num">5</span> <span class="kw">YEAR</span>);
+
+<span class="cmt">-- Q37: Percentage of female vs male students per dept</span>
+<span class="kw">SELECT</span>
+    d.dept_name,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> s.gender<span class="op">=</span><span class="str">'F'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) * <span class="num">100.0</span> / <span class="fn">COUNT</span>(*), <span class="num">1</span>) <span class="kw">AS</span> pct_female,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> s.gender<span class="op">=</span><span class="str">'M'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) * <span class="num">100.0</span> / <span class="fn">COUNT</span>(*), <span class="num">1</span>) <span class="kw">AS</span> pct_male
+<span class="kw">FROM</span> <span class="tbl">students</span> s <span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id<span class="op">=</span>d.dept_id
+<span class="kw">GROUP BY</span> d.dept_name;
+
+<span class="cmt">-- Q38: Course with the highest fail rate (grade = 'F')</span>
+<span class="kw">SELECT</span>
+    c.course_name,
+    <span class="fn">COUNT</span>(*)                                    <span class="kw">AS</span> total_enrolled,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> e.grade<span class="op">=</span><span class="str">'F'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> fail_count,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> e.grade<span class="op">=</span><span class="str">'F'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) * <span class="num">100.0</span> / <span class="fn">COUNT</span>(*), <span class="num">1</span>) <span class="kw">AS</span> fail_pct
+<span class="kw">FROM</span> <span class="tbl">enrollments</span> e <span class="kw">JOIN</span> <span class="tbl">courses</span> c <span class="kw">ON</span> e.course_id<span class="op">=</span>c.course_id
+<span class="kw">GROUP BY</span> c.course_id, c.course_name
+<span class="kw">ORDER BY</span> fail_pct <span class="kw">DESC LIMIT</span> <span class="num">5</span>;
+
+<span class="cmt">-- Q39: Students with outstanding fees (Pending status)</span>
+<span class="kw">SELECT</span>
+    <span class="fn">CONCAT</span>(s.first_name,<span class="str">' '</span>,s.last_name) <span class="kw">AS</span> name,
+    s.email, d.dept_name,
+    <span class="fn">SUM</span>(f.amount)                        <span class="kw">AS</span> total_pending
+<span class="kw">FROM</span> <span class="tbl">fees</span> f
+<span class="kw">JOIN</span> <span class="tbl">students</span>    s <span class="kw">ON</span> f.student_id<span class="op">=</span>s.student_id
+<span class="kw">JOIN</span> <span class="tbl">departments</span> d <span class="kw">ON</span> s.dept_id<span class="op">=</span>d.dept_id
+<span class="kw">WHERE</span> f.status<span class="op">=</span><span class="str">'Pending'</span>
+<span class="kw">GROUP BY</span> s.student_id, name, s.email, d.dept_name
+<span class="kw">ORDER BY</span> total_pending <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q40: Add a new column 'phone' to students table</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span>
+    <span class="kw">ADD COLUMN</span> phone <span class="fn">VARCHAR</span>(<span class="num">20</span>) <span class="kw">AFTER</span> email;
+
+<span class="cmt">-- Q41: Create a trigger to auto-update gpa when marks change</span>
+<span class="kw">DELIMITER</span> $$
+<span class="kw">CREATE TRIGGER</span> update_gpa_after_marks
+<span class="kw">AFTER UPDATE ON</span> <span class="tbl">enrollments</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">UPDATE</span> <span class="tbl">students</span> <span class="kw">SET</span>
+        gpa <span class="op">=</span> (<span class="kw">SELECT ROUND</span>(<span class="fn">AVG</span>(marks)<span class="op">/</span><span class="num">20</span>,<span class="num">2</span>) <span class="kw">FROM</span> <span class="tbl">enrollments</span>
+               <span class="kw">WHERE</span> student_id<span class="op">=</span>NEW.student_id)
+    <span class="kw">WHERE</span> student_id <span class="op">=</span> NEW.student_id;
+<span class="kw">END</span>$$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Q42: List all courses not taken by any student (no enrollments)</span>
+<span class="kw">SELECT</span> c.course_code, c.course_name
+<span class="kw">FROM</span> <span class="tbl">courses</span> c
+<span class="kw">LEFT JOIN</span> <span class="tbl">enrollments</span> e <span class="kw">ON</span> c.course_id<span class="op">=</span>e.course_id
+<span class="kw">WHERE</span> e.enrollment_id <span class="kw">IS NULL</span>;
+
+<span class="cmt">-- Q43: Show moving average of fees collected (3-month window)</span>
+<span class="kw">WITH</span> monthly <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> <span class="fn">DATE_FORMAT</span>(payment_date,<span class="str">'%Y-%m'</span>) <span class="kw">AS</span> mon, <span class="fn">SUM</span>(amount) <span class="kw">AS</span> total
+    <span class="kw">FROM</span> <span class="tbl">fees</span> <span class="kw">WHERE</span> status<span class="op">=</span><span class="str">'Paid'</span> <span class="kw">GROUP BY</span> mon
+)
+<span class="kw">SELECT</span> mon, total,
+    <span class="fn">AVG</span>(total) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> mon <span class="kw">ROWS BETWEEN</span> <span class="num">2</span> <span class="kw">PRECEDING AND CURRENT ROW</span>) <span class="kw">AS</span> moving_avg_3mo
+<span class="kw">FROM</span> monthly;
+
+<span class="cmt">-- Q44: Find lecturers who teach more than 2 courses</span>
+<span class="kw">SELECT</span> l.full_name, <span class="fn">COUNT</span>(c.course_id) <span class="kw">AS</span> courses_taught
+<span class="kw">FROM</span> <span class="tbl">lecturers</span> l <span class="kw">JOIN</span> <span class="tbl">courses</span> c <span class="kw">ON</span> l.lecturer_id<span class="op">=</span>c.lecturer_id
+<span class="kw">GROUP BY</span> l.lecturer_id, l.full_name
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(c.course_id) <span class="op">&gt;</span> <span class="num">2</span>;
+
+<span class="cmt">-- Q45: Find students enrolled in both CS101 and MATH101</span>
+<span class="kw">SELECT</span> s.first_name, s.last_name
+<span class="kw">FROM</span> <span class="tbl">students</span> s
+<span class="kw">WHERE</span> s.student_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> e.student_id <span class="kw">FROM</span> <span class="tbl">enrollments</span> e <span class="kw">JOIN</span> <span class="tbl">courses</span> c <span class="kw">ON</span> e.course_id<span class="op">=</span>c.course_id
+    <span class="kw">WHERE</span> c.course_code<span class="op">=</span><span class="str">'CS101'</span>
+)
+<span class="kw">AND</span> s.student_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> e.student_id <span class="kw">FROM</span> <span class="tbl">enrollments</span> e <span class="kw">JOIN</span> <span class="tbl">courses</span> c <span class="kw">ON</span> e.course_id<span class="op">=</span>c.course_id
+    <span class="kw">WHERE</span> c.course_code<span class="op">=</span><span class="str">'MATH101'</span>
+);
+
+<span class="cmt">-- Q46: Show GPA distribution buckets</span>
+<span class="kw">SELECT</span>
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> gpa <span class="op">&gt;=</span> <span class="num">4.5</span> <span class="kw">THEN</span> <span class="str">'First Class (4.5-5.0)'</span>
+        <span class="kw">WHEN</span> gpa <span class="op">&gt;=</span> <span class="num">3.5</span> <span class="kw">THEN</span> <span class="str">'Second Upper (3.5-4.4)'</span>
+        <span class="kw">WHEN</span> gpa <span class="op">&gt;=</span> <span class="num">2.5</span> <span class="kw">THEN</span> <span class="str">'Second Lower (2.5-3.4)'</span>
+        <span class="kw">WHEN</span> gpa <span class="op">&gt;=</span> <span class="num">1.5</span> <span class="kw">THEN</span> <span class="str">'Third Class (1.5-2.4)'</span>
+        <span class="kw">ELSE</span>                   <span class="str">'Fail (below 1.5)'</span>
+    <span class="kw">END</span> <span class="kw">AS</span> classification,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> student_count
+<span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">GROUP BY</span> classification
+<span class="kw">ORDER BY</span> <span class="fn">MIN</span>(gpa) <span class="kw">DESC</span>;
+
+<span class="cmt">-- Q47: Rename a column (MySQL 8.0+)</span>
+<span class="kw">ALTER TABLE</span> <span class="tbl">students</span>
+    <span class="kw">RENAME COLUMN</span> gpa <span class="kw">TO</span> cumulative_gpa;
+
+<span class="cmt">-- Q48: Copy data from one table to another (INSERT SELECT)</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">cs_students</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tbl">students</span>
+<span class="kw">WHERE</span> dept_id <span class="op">=</span> (<span class="kw">SELECT</span> dept_id <span class="kw">FROM</span> <span class="tbl">departments</span> <span class="kw">WHERE</span> dept_name<span class="op">=</span><span class="str">'Computer Science'</span>);
+
+<span class="cmt">-- Q49: Use IFNULL / COALESCE to handle NULLs in reports</span>
+<span class="kw">SELECT</span>
+    first_name,
+    <span class="fn">COALESCE</span>(gpa, <span class="num">0</span>)                      <span class="kw">AS</span> gpa,
+    <span class="fn">IFNULL</span>(enrollment_year, <span class="str">'Not Enrolled'</span>) <span class="kw">AS</span> year
+<span class="kw">FROM</span> <span class="tbl">students</span>;
+
+<span class="cmt">-- Q50: Full university dashboard — one query to rule them all</span>
+<span class="kw">SELECT</span>
+    d.dept_name,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.student_id)            <span class="kw">AS</span> students,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> l.lecturer_id)            <span class="kw">AS</span> lecturers,
+    <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> c.course_id)              <span class="kw">AS</span> courses,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(s.gpa), <span class="num">2</span>)                   <span class="kw">AS</span> avg_gpa,
+    <span class="fn">FORMAT</span>(d.budget, <span class="num">0</span>)                     <span class="kw">AS</span> budget_formatted,
+    <span class="fn">SUM</span>(<span class="fn">CASE WHEN</span> f.status<span class="op">=</span><span class="str">'Paid'</span> <span class="kw">THEN</span> f.amount <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> fees_collected
+<span class="kw">FROM</span> <span class="tbl">departments</span>   d
+<span class="kw">LEFT JOIN</span> <span class="tbl">students</span>    s <span class="kw">ON</span> s.dept_id    <span class="op">=</span> d.dept_id
+<span class="kw">LEFT JOIN</span> <span class="tbl">lecturers</span>   l <span class="kw">ON</span> l.dept_id    <span class="op">=</span> d.dept_id
+<span class="kw">LEFT JOIN</span> <span class="tbl">courses</span>     c <span class="kw">ON</span> c.dept_id    <span class="op">=</span> d.dept_id
+<span class="kw">LEFT JOIN</span> <span class="tbl">fees</span>        f <span class="kw">ON</span> f.student_id <span class="op">=</span> s.student_id
+<span class="kw">GROUP BY</span> d.dept_id, d.dept_name, d.budget
+<span class="kw">ORDER BY</span> students <span class="kw">DESC</span>;</code></pre></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-box">
+    <h3>📚 Chapter 9 Summary</h3>
+    <ul>
+      <li><strong>SQL has 5 categories:</strong> DDL (structure), DML (data), DQL (querying), DCL (permissions), TCL (transactions)</li>
+      <li><strong>Execution order matters:</strong> FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</li>
+      <li><strong>JOINs are the heart of relational SQL:</strong> INNER (intersection), LEFT (all left + matching right), FULL (union of both)</li>
+      <li><strong>Aggregate functions</strong> (COUNT, SUM, AVG, MAX, MIN) collapse many rows to one — always pair with GROUP BY</li>
+      <li><strong>Subqueries</strong> can appear in SELECT, FROM, WHERE, and HAVING. Correlated subqueries reference the outer query.</li>
+      <li><strong>CTEs</strong> (WITH clauses) make complex queries readable and maintainable</li>
+      <li><strong>Window functions</strong> (RANK, ROW_NUMBER, LAG, SUM OVER) are the most powerful modern SQL feature — no GROUP BY collapse</li>
+      <li><strong>Views</strong> are named stored queries; <strong>Indexes</strong> speed up reads at the cost of write speed</li>
+      <li><strong>Stored Procedures</strong> encapsulate logic inside the database for reuse and security</li>
+      <li><strong>Always</strong>: SELECT before DELETE; wrap multi-step operations in transactions; explain your query plan</li>
+    </ul>
+  </div>
+
+</div><!-- /content -->
+
+<div class="bottom-nav">
+  <a href="../index.html" class="home-btn">🏠 Home</a>
+  <a href="../08_Relational_Calculus/index.html">← Chapter 8</a>
+  <a href="../10_Normalization/index.html">Chapter 10 →</a>
+</div>
+
+<footer>
+  <strong>Ayen Geoffrey Alexander</strong> · Chapter 9: SQL Fundamentals · Complete Mastery Edition<br>
+  ayengeoffreyalexander5@gmail.com · +256767765070 · © 2026 All Rights Reserved
+</footer>
+
+</div><!-- /page-wrapper -->
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 6: The Relational Database Model | Ayen Geoffrey Alexander</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--gold:#f5a623;--teal:#0f3460;--light:#f7f5f2;--border:#e0ddd8;--success:#1a7a4a;--warning:#b45309;--info:#1e40af;--shadow:0 4px 24px rgba(26,26,46,.08);--shadow-lg:0 12px 48px rgba(26,26,46,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Serif 4',Georgia,serif;line-height:1.85;color:var(--primary);background:var(--light);font-size:17px}
+.page-wrapper{max-width:1000px;margin:0 auto;background:#fff;box-shadow:var(--shadow-lg);min-height:100vh}
+header{background:var(--primary);color:#fff;position:relative;overflow:hidden}
+.header-bg{position:absolute;inset:0;background-image:radial-gradient(ellipse at 15% 50%,rgba(233,69,96,.2) 0%,transparent 55%)}
+.header-inner{position:relative;z-index:2;padding:60px 50px 50px}
+.chapter-badge{display:inline-block;background:var(--accent);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:20px}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:2.5em;font-weight:900;line-height:1.2;margin-bottom:10px}
+.header-sub{color:rgba(255,255,255,.7);font-size:1.05em;margin-bottom:24px}
+.author-strip{display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.author-av{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-shrink:0}
+.author-name{font-weight:600;color:#fff;font-size:14px}.author-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.breadcrumb{background:var(--teal);padding:12px 50px;display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.breadcrumb a{color:rgba(255,255,255,.8);text-decoration:none}.breadcrumb a:hover{color:var(--gold)}.breadcrumb span{color:var(--gold)}
+.content{padding:50px}
+.objectives{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:8px;padding:32px 36px;margin-bottom:48px}
+.objectives h2{font-family:'Playfair Display',serif;font-size:1em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;border:none;padding:0}
+.objectives ul{list-style:none;padding:0;margin:0}.objectives li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.08)}.objectives li:last-child{border-bottom:none}.objectives li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:700}
+h2{font-family:'Playfair Display',serif;font-size:1.8em;font-weight:700;color:var(--primary);margin:52px 0 20px;padding-bottom:12px;border-bottom:3px solid var(--accent)}
+h3{font-family:'Playfair Display',serif;font-size:1.25em;color:var(--teal);margin:36px 0 14px;font-weight:700}
+p{margin-bottom:18px;color:#2a2a3e}
+.callout{border-radius:6px;padding:22px 26px;margin:28px 0;border-left:5px solid}
+.callout-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.callout.definition{background:#eef3ff;border-color:var(--info)}.callout.definition .callout-title{color:var(--info)}
+.callout.example{background:#f0faf4;border-color:var(--success)}.callout.example .callout-title{color:var(--success)}
+.callout.insight{background:#fff0f3;border-color:var(--accent)}.callout.insight .callout-title{color:var(--accent)}
+.table-wrap{overflow-x:auto;margin:24px 0;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{background:var(--primary);color:#fff;padding:12px 16px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
+tbody td{padding:11px 16px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#f7f5f2}tbody tr:hover{background:#eef3ff}
+.key-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:28px 0}
+.key-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:22px;border-top:4px solid}
+.key-card h3{font-size:1em;margin:0 0 8px;font-family:'Source Serif 4',serif}
+.key-card p{font-size:14px;color:#555;margin:0;line-height:1.6}
+.qa-item{margin-bottom:24px}
+.question-box{background:var(--primary);color:#fff;border-radius:8px 8px 0 0;padding:20px 26px;position:relative}
+.question-number{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.question-text{color:#fff;font-size:1em;line-height:1.6}
+.difficulty{position:absolute;right:20px;top:20px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase}
+.diff-easy{background:rgba(26,122,74,.35);color:#4ade80}.diff-medium{background:rgba(180,83,9,.35);color:#fb923c}.diff-hard{background:rgba(233,69,96,.35);color:#f87171}
+.answer-box{background:#f0faf4;border:1px solid #bbf7d0;border-top:none;border-radius:0 0 8px 8px;padding:24px}
+.answer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--success);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;font-weight:600}
+.answer-box p{margin-bottom:10px;font-size:15px}
+.answer-box ul,.answer-box ol{margin:10px 0 10px 22px}.answer-box li{margin-bottom:6px;font-size:15px}
+.summary-box{background:linear-gradient(135deg,#f7f5f2,#eef3ff);border:1px solid #d0d8f0;border-radius:8px;padding:32px;margin:40px 0}
+.summary-box h3{color:var(--primary);margin-top:0;font-family:'Playfair Display',serif}
+.summary-box ul{padding-left:20px}.summary-box li{margin-bottom:10px;font-size:15px}
+.bottom-nav{background:var(--primary);padding:24px 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.bottom-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid rgba(255,255,255,.15);transition:background .2s}
+.bottom-nav a:hover{background:var(--accent)}.bottom-nav .home-btn{background:var(--accent);border-color:var(--accent)}
+footer{background:#0d0d1a;color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:13px;font-family:'JetBrains Mono',monospace}footer strong{color:var(--gold)}
+ul,ol{padding-left:24px;margin-bottom:18px}li{margin-bottom:8px}strong{color:var(--primary);font-weight:600}
+code{font-family:'JetBrains Mono',monospace;background:#f0f0f8;padding:2px 6px;border-radius:3px;font-size:.88em;color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="chapter-badge">Chapter 06</div>
+    <h1>The Relational<br>Database Model</h1>
+    <p class="header-sub">Codd's revolutionary model, the mathematics of relations, all types of keys, constraints, and E-R diagram design — the bedrock of every modern database.</p>
+    <div class="author-strip">
+      <div class="author-av">A</div>
+      <div><div class="author-name">Ayen Geoffrey Alexander</div><div class="author-meta">ayengeoffreyalexander5@gmail.com · +256767765070</div></div>
+    </div>
+  </div>
+</header>
+<div class="breadcrumb"><a href="../index.html">🏠 Home</a> › <span>Chapter 6: Relational Database Model</span></div>
+<div class="content">
+
+<div class="objectives">
+  <h2>🎯 Learning Objectives</h2>
+  <ul>
+    <li>Understand E.F. Codd's relational model and its mathematical foundations</li>
+    <li>Define relations, tuples, attributes, and domains with precision</li>
+    <li>Identify and distinguish all types of keys: primary, foreign, candidate, super, alternate</li>
+    <li>State and explain Codd's 12 rules for a fully relational DBMS</li>
+    <li>Apply entity and referential integrity constraints</li>
+    <li>Design Entity-Relationship (E-R) diagrams for real systems</li>
+    <li>Map E-R diagrams to relational schemas</li>
+  </ul>
+</div>
+
+<h2>6.1 E.F. Codd and the Birth of the Relational Model</h2>
+<p>In 1970, IBM researcher <strong>Edgar Frank "Ted" Codd</strong> published a paper titled <em>"A Relational Model of Data for Large Shared Data Banks"</em> — one of the most influential papers in computer science history. Codd proposed organising data into simple two-dimensional tables (relations) governed by mathematical set theory, replacing the complex hierarchical and network models that dominated at the time.</p>
+
+<div class="callout insight">
+  <div class="callout-title">💡 Why the Relational Model Won</div>
+  Before Codd, to query a hierarchical database, you had to know the exact physical storage path to the data — the program was tightly coupled to data structure. Codd's model introduced <strong>data independence</strong>: you describe WHAT you want, not HOW to find it. This is why SQL queries look like natural language rather than pointer-following code.
+</div>
+
+<h2>6.2 Formal Definitions</h2>
+<div class="callout definition">
+  <div class="callout-title">📖 Key Terms</div>
+  <strong>Relation:</strong> A two-dimensional table with rows and columns. Formally, a subset of the Cartesian product of domains.<br>
+  <strong>Tuple:</strong> A single row in a relation. Represents one entity instance.<br>
+  <strong>Attribute:</strong> A named column in a relation. Has a name and a domain.<br>
+  <strong>Domain:</strong> The set of all permissible values for an attribute (e.g., the domain of 'gender' is {'M','F','O'}).<br>
+  <strong>Degree:</strong> The number of attributes (columns) in a relation.<br>
+  <strong>Cardinality:</strong> The number of tuples (rows) in a relation.
+</div>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Formal Term</th><th>Common Term</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Relation</td><td>Table</td><td>STUDENTS</td></tr>
+    <tr><td>Tuple</td><td>Row / Record</td><td>One student's complete data</td></tr>
+    <tr><td>Attribute</td><td>Column / Field</td><td>student_id, first_name, gpa</td></tr>
+    <tr><td>Domain</td><td>Data type + valid values</td><td>gpa: DECIMAL(3,2), 0.00–5.00</td></tr>
+    <tr><td>Degree</td><td>Number of columns</td><td>STUDENTS has 9 attributes → degree 9</td></tr>
+    <tr><td>Cardinality</td><td>Number of rows</td><td>STUDENTS has 10,000 students → cardinality 10,000</td></tr>
+    <tr><td>Schema</td><td>Table definition/structure</td><td>STUDENTS(student_id, first_name, ...)</td></tr>
+    <tr><td>Instance</td><td>Current data in the table</td><td>The actual rows at a given moment</td></tr>
+  </tbody>
+</table></div>
+
+<h3>6.2.1 Properties of Relations</h3>
+<ul>
+  <li><strong>No duplicate tuples:</strong> Every row is unique — enforced by the primary key</li>
+  <li><strong>Attribute values are atomic:</strong> Each cell holds exactly one value (1NF)</li>
+  <li><strong>Attribute names are unique:</strong> No two columns in the same relation share a name</li>
+  <li><strong>Order of tuples is irrelevant:</strong> The relation is a set — rows have no inherent order</li>
+  <li><strong>Order of attributes is irrelevant:</strong> Columns can be listed in any order; they're identified by name, not position</li>
+  <li><strong>NULL represents unknown/missing:</strong> Distinct from zero or empty string</li>
+</ul>
+
+<h2>6.3 Types of Keys — Complete Guide</h2>
+<div class="key-grid">
+  <div class="key-card" style="border-top-color:#e94560">
+    <h3 style="color:#e94560">Super Key</h3>
+    <p>Any set of attributes that uniquely identifies a tuple. May contain redundant attributes. <em>Example: {student_id, first_name} is a super key — but first_name is redundant.</em></p>
+  </div>
+  <div class="key-card" style="border-top-color:#f5a623">
+    <h3 style="color:#f5a623">Candidate Key</h3>
+    <p>A <em>minimal</em> super key — no attribute can be removed without losing uniqueness. A relation can have multiple candidate keys. <em>Example: both student_id and email are candidate keys.</em></p>
+  </div>
+  <div class="key-card" style="border-top-color:#1a7a4a">
+    <h3 style="color:#1a7a4a">Primary Key (PK)</h3>
+    <p>The chosen candidate key used to identify tuples. Must be NOT NULL and UNIQUE. Only one per relation. <em>Example: student_id is chosen as the PK over email.</em></p>
+  </div>
+  <div class="key-card" style="border-top-color:#1e40af">
+    <h3 style="color:#1e40af">Alternate Key</h3>
+    <p>A candidate key not chosen as the primary key. Often enforced with a UNIQUE constraint. <em>Example: email becomes an alternate key once student_id is the PK.</em></p>
+  </div>
+  <div class="key-card" style="border-top-color:#5c21a0">
+    <h3 style="color:#5c21a0">Foreign Key (FK)</h3>
+    <p>An attribute (or set) in one relation that references the primary key of another relation. Enforces referential integrity. <em>Example: dept_id in STUDENTS references dept_id in DEPARTMENTS.</em></p>
+  </div>
+  <div class="key-card" style="border-top-color:#0f3460">
+    <h3 style="color:#0f3460">Composite Key</h3>
+    <p>A key made of two or more attributes. Used when no single attribute can uniquely identify a tuple. <em>Example: {student_id, course_id} in ENROLLMENTS.</em></p>
+  </div>
+</div>
+
+<h2>6.4 Integrity Constraints</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Constraint</th><th>Rule</th><th>SQL Enforcement</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Entity Integrity</strong></td><td>No primary key attribute may be NULL. Every tuple must be uniquely identifiable.</td><td>PRIMARY KEY (implicitly NOT NULL + UNIQUE)</td></tr>
+    <tr><td><strong>Referential Integrity</strong></td><td>A foreign key value must either match an existing PK in the referenced table, or be NULL (if nullable FK).</td><td>FOREIGN KEY ... REFERENCES</td></tr>
+    <tr><td><strong>Domain Integrity</strong></td><td>All values in a column must come from the column's defined domain.</td><td>Data type + CHECK constraint</td></tr>
+    <tr><td><strong>Column Integrity</strong></td><td>NOT NULL, UNIQUE constraints on individual columns.</td><td>NOT NULL, UNIQUE</td></tr>
+    <tr><td><strong>User-Defined Integrity</strong></td><td>Business rules beyond standard constraints.</td><td>Triggers, stored procedures, application logic</td></tr>
+  </tbody>
+</table></div>
+
+<h3>6.4.1 Referential Integrity Actions</h3>
+<p>What happens when a referenced PK is updated or deleted?</p>
+<div class="callout example">
+  <div class="callout-title">💻 SQL: ON DELETE / ON UPDATE Actions</div>
+  <pre style="background:#1a1a2e;color:#e6edf3;padding:16px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px;overflow-x:auto">
+FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+    ON DELETE RESTRICT   -- Prevent deletion if students reference this dept
+    ON UPDATE CASCADE;   -- If dept_id changes, update all student rows too
+
+-- Options:
+-- RESTRICT / NO ACTION: Prevent the parent change if children exist
+-- CASCADE:              Propagate the change to all children
+-- SET NULL:             Set FK to NULL in children
+-- SET DEFAULT:          Set FK to its default value in children</pre>
+</div>
+
+<h2>6.5 Codd's 12 Rules</h2>
+<p>In 1985, Codd published 12 rules (actually 13, numbered 0–12) to define what a "fully relational" DBMS must satisfy. Most commercial DBMS systems meet most but not all of these rules.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rule</th><th>Name</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>0</strong></td><td>Foundation Rule</td><td>The system must manage databases using only its relational capabilities</td></tr>
+    <tr><td><strong>1</strong></td><td>Information Rule</td><td>All information must be represented as values in tables. No pointers, no hidden data.</td></tr>
+    <tr><td><strong>2</strong></td><td>Guaranteed Access</td><td>Every datum must be accessible by table name + primary key + column name</td></tr>
+    <tr><td><strong>3</strong></td><td>Systematic NULL Handling</td><td>NULLs must be supported for missing/unknown data, distinct from zero or empty string</td></tr>
+    <tr><td><strong>4</strong></td><td>Dynamic Online Catalog</td><td>The database description (schema) must be accessible through the same query language as the data</td></tr>
+    <tr><td><strong>5</strong></td><td>Comprehensive Data Sublanguage</td><td>Must support at least one relational language with DDL, DML, and transaction management</td></tr>
+    <tr><td><strong>6</strong></td><td>View Updating</td><td>All theoretically updatable views must be updatable by the system</td></tr>
+    <tr><td><strong>7</strong></td><td>High-Level Insert/Update/Delete</td><td>Must support set-level operations, not just row-by-row</td></tr>
+    <tr><td><strong>8</strong></td><td>Physical Data Independence</td><td>Applications must not be affected by changes to physical storage</td></tr>
+    <tr><td><strong>9</strong></td><td>Logical Data Independence</td><td>Applications must not be affected by changes to logical structure (adding columns, etc.)</td></tr>
+    <tr><td><strong>10</strong></td><td>Integrity Independence</td><td>Integrity constraints must be definable in the data sublanguage and stored in the catalog</td></tr>
+    <tr><td><strong>11</strong></td><td>Distribution Independence</td><td>The query language must work the same whether data is on one server or distributed</td></tr>
+    <tr><td><strong>12</strong></td><td>Non-Subversion Rule</td><td>Low-level access (record-by-record) must not bypass the integrity rules</td></tr>
+  </tbody>
+</table></div>
+
+<h2>6.6 Entity-Relationship (E-R) Modelling</h2>
+<p>Before building a database, we design an <strong>Entity-Relationship diagram</strong> — a conceptual blueprint showing entities (things), their attributes, and the relationships between them.</p>
+
+<h3>6.6.1 E-R Diagram Symbols</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Rectangle</td><td>Entity (a real-world object/concept we store data about)</td></tr>
+    <tr><td>Oval/Ellipse</td><td>Attribute (a property of an entity)</td></tr>
+    <tr><td>Underlined oval</td><td>Primary key attribute</td></tr>
+    <tr><td>Double oval</td><td>Multivalued attribute (can have multiple values)</td></tr>
+    <tr><td>Dashed oval</td><td>Derived attribute (calculated from other attributes)</td></tr>
+    <tr><td>Diamond</td><td>Relationship (association between entities)</td></tr>
+    <tr><td>Double rectangle</td><td>Weak entity (depends on another entity for identification)</td></tr>
+    <tr><td>Line labels (1, N, M)</td><td>Cardinality of the relationship</td></tr>
+  </tbody>
+</table></div>
+
+<h3>6.6.2 Relationship Cardinality Types</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Type</th><th>Notation</th><th>University Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>One-to-One (1:1)</strong></td><td>1 — 1</td><td>Each department has exactly ONE head lecturer; each lecturer heads at most one department</td></tr>
+    <tr><td><strong>One-to-Many (1:N)</strong></td><td>1 — N</td><td>One department has many students; each student belongs to one department</td></tr>
+    <tr><td><strong>Many-to-Many (M:N)</strong></td><td>M — N</td><td>Students can enroll in many courses; courses can have many students enrolled</td></tr>
+  </tbody>
+</table></div>
+
+<div style="background:#f9f8f6;border:1px solid var(--border);border-radius:8px;padding:28px;margin:28px 0;overflow-x:auto">
+  <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" style="min-width:500px;max-width:680px;width:100%">
+    <!-- STUDENT entity -->
+    <rect x="20" y="110" width="140" height="60" rx="6" fill="#1a1a2e" stroke="#e94560" stroke-width="2"/>
+    <text x="90" y="145" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="14" font-weight="700">STUDENT</text>
+    <!-- Student attrs -->
+    <ellipse cx="50" cy="60" rx="42" ry="20" fill="none" stroke="#e94560" stroke-width="1.5"/>
+    <text x="50" y="65" text-anchor="middle" fill="#e94560" font-family="JetBrains Mono,monospace" font-size="9" text-decoration="underline">student_id</text>
+    <line x1="50" y1="80" x2="60" y2="110" stroke="#e94560" stroke-width="1"/>
+    <ellipse cx="90" cy="40" rx="40" ry="18" fill="none" stroke="#e94560" stroke-width="1.5"/>
+    <text x="90" y="45" text-anchor="middle" fill="#e94560" font-family="JetBrains Mono,monospace" font-size="9">name</text>
+    <line x1="90" y1="58" x2="90" y2="110" stroke="#e94560" stroke-width="1"/>
+    <ellipse cx="140" cy="60" rx="30" ry="18" fill="none" stroke="#e94560" stroke-width="1.5"/>
+    <text x="140" y="65" text-anchor="middle" fill="#e94560" font-family="JetBrains Mono,monospace" font-size="9">gpa</text>
+    <line x1="140" y1="78" x2="135" y2="110" stroke="#e94560" stroke-width="1"/>
+    <!-- ENROLLS IN diamond -->
+    <polygon points="260,130 300,110 340,130 300,150" fill="#0f3460" stroke="#64ffda" stroke-width="2"/>
+    <text x="300" y="134" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">ENROLLS</text>
+    <text x="300" y="147" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="8">IN</text>
+    <!-- Lines -->
+    <line x1="160" y1="140" x2="260" y2="130" stroke="#888" stroke-width="1.5"/>
+    <text x="195" y="128" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">M</text>
+    <line x1="340" y1="130" x2="420" y2="120" stroke="#888" stroke-width="1.5"/>
+    <text x="370" y="118" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">N</text>
+    <!-- COURSE entity -->
+    <rect x="420" y="90" width="140" height="60" rx="6" fill="#1a1a2e" stroke="#f5a623" stroke-width="2"/>
+    <text x="490" y="125" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="14" font-weight="700">COURSE</text>
+    <!-- Course attrs -->
+    <ellipse cx="455" cy="40" rx="42" ry="18" fill="none" stroke="#f5a623" stroke-width="1.5"/>
+    <text x="455" y="45" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="9" text-decoration="underline">course_id</text>
+    <line x1="460" y1="58" x2="460" y2="90" stroke="#f5a623" stroke-width="1"/>
+    <ellipse cx="520" cy="40" rx="42" ry="18" fill="none" stroke="#f5a623" stroke-width="1.5"/>
+    <text x="520" y="45" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="9">course_name</text>
+    <line x1="510" y1="58" x2="500" y2="90" stroke="#f5a623" stroke-width="1"/>
+    <!-- Relationship attr: grade -->
+    <ellipse cx="300" cy="200" rx="30" ry="18" fill="none" stroke="#64ffda" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="300" y="205" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">grade</text>
+    <line x1="300" y1="150" x2="300" y2="182" stroke="#64ffda" stroke-width="1" stroke-dasharray="4,3"/>
+    <!-- BELONGS TO -->
+    <polygon points="260,230 300,210 340,230 300,250" fill="#5c21a0" stroke="#c792ea" stroke-width="2"/>
+    <text x="300" y="232" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="8" font-weight="600">BELONGS</text>
+    <text x="300" y="245" text-anchor="middle" fill="#c792ea" font-family="JetBrains Mono,monospace" font-size="8">TO DEPT</text>
+    <line x1="90" y1="170" x2="90" y2="255" stroke="#888" stroke-width="1.5"/>
+    <line x1="90" y1="255" x2="260" y2="240" stroke="#888" stroke-width="1.5"/>
+    <text x="128" y="252" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">N</text>
+    <rect x="555" y="205" width="130" height="60" rx="6" fill="#1a1a2e" stroke="#c792ea" stroke-width="2"/>
+    <text x="620" y="240" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="13" font-weight="700">DEPARTMENT</text>
+    <line x1="340" y1="235" x2="555" y2="235" stroke="#888" stroke-width="1.5"/>
+    <text x="400" y="228" fill="#555" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">1</text>
+  </svg>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;margin-top:12px;text-align:center;text-transform:uppercase;letter-spacing:1px">Figure 6.1 — E-R Diagram: University System (partial)</p>
+</div>
+
+<h3>6.6.3 Mapping E-R to Relational Schema</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>E-R Construct</th><th>Mapping Rule</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Strong entity</td><td>Becomes a table; PK attribute becomes primary key</td><td>STUDENTS(student_id PK, ...)</td></tr>
+    <tr><td>Weak entity</td><td>Becomes a table; PK = own partial key + PK of owner entity</td><td>DEPENDENT(emp_id FK, dep_name, PK=(emp_id,dep_name))</td></tr>
+    <tr><td>1:1 relationship</td><td>Add FK to either side (prefer the "total participation" side)</td><td>Add head_id FK to DEPARTMENTS</td></tr>
+    <tr><td>1:N relationship</td><td>Add FK on the "many" side referencing the "one" side</td><td>Add dept_id FK to STUDENTS</td></tr>
+    <tr><td>M:N relationship</td><td>Create a new junction/bridge table with FKs to both entities + relationship attributes</td><td>ENROLLMENTS(student_id FK, course_id FK, grade)</td></tr>
+    <tr><td>Multivalued attribute</td><td>Create a separate table</td><td>STUDENT_PHONES(student_id FK, phone)</td></tr>
+  </tbody>
+</table></div>
+
+<h2>📝 Questions and Answers</h2>
+
+<div class="qa-item">
+  <div class="question-box">
+    <div class="question-number">Question 1</div><span class="difficulty diff-easy">Easy</span>
+    <div class="question-text">What is the difference between a candidate key and a primary key? Can a relation have multiple primary keys?</div>
+  </div>
+  <div class="answer-box">
+    <div class="answer-label">✓ Answer</div>
+    <p>A <strong>candidate key</strong> is any minimal set of attributes that can uniquely identify every tuple in a relation. "Minimal" means you cannot remove any attribute from it without losing the uniqueness property. A relation can have multiple candidate keys.</p>
+    <p>A <strong>primary key</strong> is ONE chosen candidate key — the one the database designer selects to be the official identifier. It is declared with the PRIMARY KEY constraint and is always NOT NULL.</p>
+    <p><strong>No</strong> — a relation can have only ONE primary key. The other candidate keys become <em>alternate keys</em>, typically enforced with UNIQUE constraints.</p>
+    <p><em>Example:</em> In STUDENTS, both <code>student_id</code> and <code>email</code> are candidate keys. We choose <code>student_id</code> as the primary key. <code>email</code> becomes an alternate key enforced with <code>UNIQUE NOT NULL</code>.</p>
+  </div>
+</div>
+
+<div class="qa-item">
+  <div class="question-box">
+    <div class="question-number">Question 2</div><span class="difficulty diff-medium">Medium</span>
+    <div class="question-text">A lecturer has many phone numbers (work, mobile, home). How do you handle a multivalued attribute in a relational database? Design the schema.</div>
+  </div>
+  <div class="answer-box">
+    <div class="answer-label">✓ Answer</div>
+    <p>A multivalued attribute cannot be stored in a single column (that would violate 1NF). We create a <strong>separate relation</strong> to store the multiple values:</p>
+    <pre style="background:#1a1a2e;color:#e6edf3;padding:14px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px">
+-- Main table
+LECTURERS(lecturer_id PK, full_name, email, dept_id FK, salary)
+
+-- Separate table for multivalued phone numbers
+LECTURER_PHONES(
+    lecturer_id  INT  NOT NULL REFERENCES lecturers(lecturer_id),
+    phone_number VARCHAR(20) NOT NULL,
+    phone_type   VARCHAR(10) CHECK(phone_type IN ('Work','Mobile','Home')),
+    PRIMARY KEY (lecturer_id, phone_number)
+);</pre>
+    <p>This allows each lecturer to have any number of phone numbers, each with a type label. The PK <code>(lecturer_id, phone_number)</code> ensures no duplicate phone numbers per lecturer.</p>
+  </div>
+</div>
+
+<div class="qa-item">
+  <div class="question-box">
+    <div class="question-number">Question 3</div><span class="difficulty diff-hard">Hard</span>
+    <div class="question-text">Design a complete E-R diagram and relational schema for a hospital that has: Doctors, Patients, Wards, and Treatments. A doctor can treat many patients; a patient can be treated by many doctors. Each patient is admitted to one ward. Each treatment has a date and diagnosis.</div>
+  </div>
+  <div class="answer-box">
+    <div class="answer-label">✓ Answer</div>
+    <p><strong>Entities and Attributes:</strong></p>
+    <ul>
+      <li><strong>DOCTOR</strong>(doctor_id, name, specialization, phone)</li>
+      <li><strong>PATIENT</strong>(patient_id, name, date_of_birth, gender, ward_id FK)</li>
+      <li><strong>WARD</strong>(ward_id, ward_name, capacity, floor)</li>
+      <li><strong>TREATMENT</strong>(treatment_id, doctor_id FK, patient_id FK, treatment_date, diagnosis, notes)</li>
+    </ul>
+    <p><strong>Relationships:</strong></p>
+    <ul>
+      <li>DOCTOR — TREATS — PATIENT: M:N → creates TREATMENT junction table</li>
+      <li>PATIENT — ADMITTED_TO — WARD: N:1 → ward_id FK in PATIENT</li>
+    </ul>
+    <p><strong>Final Schema:</strong></p>
+    <pre style="background:#1a1a2e;color:#e6edf3;padding:14px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:13px">
+WARD(ward_id PK, ward_name, capacity, floor)
+DOCTOR(doctor_id PK, name, specialization, phone)
+PATIENT(patient_id PK, name, date_of_birth, gender, ward_id FK→WARD)
+TREATMENT(treatment_id PK, doctor_id FK→DOCTOR,
+          patient_id FK→PATIENT, treatment_date, diagnosis, notes)</pre>
+    <p><strong>Integrity:</strong> If a ward is deleted, RESTRICT to prevent losing patient data. Treatment records are the historical record — ON DELETE RESTRICT for both doctor_id and patient_id FKs.</p>
+  </div>
+</div>
+
+<div class="summary-box">
+  <h3>📚 Chapter 6 Summary</h3>
+  <ul>
+    <li>Codd's relational model (1970) organizes data as tables (relations) governed by mathematical set theory, enabling data independence.</li>
+    <li>Core terms: Relation=Table, Tuple=Row, Attribute=Column, Domain=Valid value set, Degree=# columns, Cardinality=# rows.</li>
+    <li><strong>Key types:</strong> Super key (any unique set) → Candidate key (minimal super key) → Primary key (chosen candidate) → Alternate key (remaining candidates) → Foreign key (references another PK).</li>
+    <li><strong>Integrity constraints:</strong> Entity (PK not null/unique), Referential (FK must match PK), Domain (valid values), User-defined.</li>
+    <li><strong>Codd's 12 Rules</strong> define a fully relational system — most commercial DBMS meet most but not all.</li>
+    <li><strong>E-R diagrams</strong> are the conceptual design tool; entities become tables, M:N relationships become junction tables, multivalued attributes become separate tables.</li>
+  </ul>
+</div>
+</div>
+
+<div class="bottom-nav">
+  <a href="../index.html" class="home-btn">🏠 Home</a>
+  <a href="../05_Client_Server_Architecture/index.html">← Chapter 5</a>
+  <a href="../07_Relational_Algebra/index.html">Chapter 7 →</a>
+</div>
+<footer><strong>Ayen Geoffrey Alexander</strong> · Chapter 6: The Relational Database Model<br>ayengeoffreyalexander5@gmail.com · +256767765070 · © 2026</footer>
+</div>
+</body>
+</html>

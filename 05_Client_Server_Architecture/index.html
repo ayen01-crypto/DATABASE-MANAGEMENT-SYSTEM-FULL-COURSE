@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 5: Client-Server Architecture | Ayen Geoffrey Alexander</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a1a2e;--accent:#e94560;--gold:#f5a623;--teal:#0f3460;--light:#f7f5f2;--border:#e0ddd8;--code-bg:#0d1117;--success:#1a7a4a;--warning:#b45309;--info:#1e40af;--shadow:0 4px 24px rgba(26,26,46,.08);--shadow-lg:0 12px 48px rgba(26,26,46,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Serif 4',Georgia,serif;line-height:1.85;color:var(--primary);background:var(--light);font-size:17px}
+.page-wrapper{max-width:1000px;margin:0 auto;background:#fff;box-shadow:var(--shadow-lg);min-height:100vh}
+header{background:var(--primary);color:#fff;position:relative;overflow:hidden}
+.header-bg{position:absolute;inset:0;background-image:radial-gradient(ellipse at 15% 50%,rgba(233,69,96,.2) 0%,transparent 55%),radial-gradient(ellipse at 85% 20%,rgba(245,166,35,.12) 0%,transparent 45%)}
+.header-inner{position:relative;z-index:2;padding:60px 50px 50px}
+.chapter-badge{display:inline-block;background:var(--accent);color:#fff;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:2px;margin-bottom:20px}
+header h1{font-family:'Playfair Display',Georgia,serif;font-size:2.5em;font-weight:900;line-height:1.2;margin-bottom:10px}
+.header-sub{color:rgba(255,255,255,.7);font-size:1.05em;font-weight:300;margin-bottom:24px}
+.author-strip{display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12)}
+.author-av{width:42px;height:42px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-shrink:0}
+.author-name{font-weight:600;color:#fff;font-size:14px}.author-meta{font-size:12px;color:rgba(255,255,255,.6)}
+.breadcrumb{background:var(--teal);padding:12px 50px;display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,.6);flex-wrap:wrap}
+.breadcrumb a{color:rgba(255,255,255,.8);text-decoration:none}.breadcrumb a:hover{color:var(--gold)}.breadcrumb span{color:var(--gold)}
+.content{padding:50px}
+.objectives{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;border-radius:8px;padding:32px 36px;margin-bottom:48px}
+.objectives h2{font-family:'Playfair Display',serif;font-size:1em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;border:none;padding:0}
+.objectives ul{list-style:none;padding:0;margin:0}
+.objectives li{padding:7px 0 7px 24px;position:relative;font-size:15px;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.08)}
+.objectives li:last-child{border-bottom:none}
+.objectives li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:700}
+h2{font-family:'Playfair Display',serif;font-size:1.8em;font-weight:700;color:var(--primary);margin:52px 0 20px;padding-bottom:12px;border-bottom:3px solid var(--accent)}
+h3{font-family:'Playfair Display',serif;font-size:1.25em;color:var(--teal);margin:36px 0 14px;font-weight:700}
+h4{font-family:'Source Serif 4',serif;font-size:1.05em;font-weight:600;color:var(--accent);margin:24px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+p{margin-bottom:18px;color:#2a2a3e}
+.callout{border-radius:6px;padding:22px 26px;margin:28px 0;border-left:5px solid}
+.callout-title{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.callout.definition{background:#eef3ff;border-color:var(--info)}.callout.definition .callout-title{color:var(--info)}
+.callout.example{background:#f0faf4;border-color:var(--success)}.callout.example .callout-title{color:var(--success)}
+.callout.warning{background:#fffbeb;border-color:var(--warning)}.callout.warning .callout-title{color:var(--warning)}
+.callout.insight{background:#fff0f3;border-color:var(--accent)}.callout.insight .callout-title{color:var(--accent)}
+.diagram-box{background:#f9f8f6;border:1px solid var(--border);border-radius:8px;padding:32px;margin:32px 0;text-align:center;overflow-x:auto}
+.diagram-caption{font-family:'JetBrains Mono',monospace;font-size:11px;color:#888;margin-top:14px;text-transform:uppercase;letter-spacing:1px}
+.table-wrap{overflow-x:auto;margin:28px 0;border-radius:8px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{background:var(--primary);color:#fff;padding:14px 18px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+tbody td{padding:13px 18px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:nth-child(even){background:#f7f5f2}tbody tr:hover{background:#eef3ff}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:28px 0}
+@media(max-width:600px){.compare-grid{grid-template-columns:1fr}}
+.compare-card{border-radius:8px;padding:24px;border:1px solid var(--border)}
+.compare-card.pros{background:#f0faf4;border-color:#bbf7d0}
+.compare-card.cons{background:#fff0f3;border-color:#fecaca}
+.compare-card h4{margin:0 0 14px;font-family:'Source Serif 4',serif;text-transform:none;letter-spacing:0;font-size:1em}
+.compare-card ul{padding-left:20px;margin:0}
+.compare-card li{margin-bottom:8px;font-size:14.5px}
+.qa-item{margin-bottom:28px}
+.question-box{background:var(--primary);color:#fff;border-radius:8px 8px 0 0;padding:22px 28px;position:relative}
+.question-number{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.question-text{color:#fff;font-size:1.02em;line-height:1.6}
+.difficulty{position:absolute;right:22px;top:22px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 10px;border-radius:2px;text-transform:uppercase}
+.diff-easy{background:rgba(26,122,74,.35);color:#4ade80}.diff-medium{background:rgba(180,83,9,.35);color:#fb923c}.diff-hard{background:rgba(233,69,96,.35);color:#f87171}
+.answer-box{background:#f0faf4;border:1px solid #bbf7d0;border-top:none;border-radius:0 0 8px 8px;padding:28px}
+.answer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--success);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;font-weight:600}
+.answer-box p{margin-bottom:12px;font-size:15.5px}
+.answer-box ul,.answer-box ol{margin:12px 0 12px 24px}.answer-box li{margin-bottom:8px;font-size:15px}
+.summary-box{background:linear-gradient(135deg,#f7f5f2,#eef3ff);border:1px solid #d0d8f0;border-radius:8px;padding:32px;margin:40px 0}
+.summary-box h3{color:var(--primary);margin-top:0;font-family:'Playfair Display',serif}
+.summary-box ul{padding-left:20px}.summary-box li{margin-bottom:10px;font-size:15.5px}
+.bottom-nav{background:var(--primary);padding:24px 50px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.bottom-nav a{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:13px;border:1px solid rgba(255,255,255,.15);transition:background .2s}
+.bottom-nav a:hover{background:var(--accent)}.bottom-nav .home-btn{background:var(--accent);border-color:var(--accent)}
+footer{background:#0d0d1a;color:rgba(255,255,255,.45);text-align:center;padding:24px;font-size:13px;font-family:'JetBrains Mono',monospace}
+footer strong{color:var(--gold)}
+ul,ol{padding-left:24px;margin-bottom:18px}li{margin-bottom:8px}strong{color:var(--primary);font-weight:600}
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+<header>
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="chapter-badge">Chapter 05</div>
+    <h1>Client-Server Architecture</h1>
+    <p class="header-sub">How database clients talk to servers, from two-tier desktop apps to cloud-native microservices — and every layer in between.</p>
+    <div class="author-strip">
+      <div class="author-av">A</div>
+      <div><div class="author-name">Ayen Geoffrey Alexander</div><div class="author-meta">ayengeoffreyalexander5@gmail.com · +256767765070</div></div>
+    </div>
+  </div>
+</header>
+<div class="breadcrumb">
+  <a href="../index.html">🏠 Home</a> › <span>Chapter 5: Client-Server Architecture</span>
+</div>
+
+<div class="content">
+
+  <div class="objectives">
+    <h2>🎯 Learning Objectives</h2>
+    <ul>
+      <li>Understand the client-server model and why it replaced file-sharing architectures</li>
+      <li>Compare one-tier, two-tier, and three-tier database architectures</li>
+      <li>Describe what happens in each tier of a three-tier system</li>
+      <li>Explain the role of middleware (application servers, APIs) in database systems</li>
+      <li>Understand N-tier, microservices, and cloud database architectures</li>
+      <li>Evaluate trade-offs between architectures for real-world scenarios</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>5.1 The Problem: Before Client-Server</h2>
+  <p>In the early days of computing, the <strong>file-sharing architecture</strong> was the norm. A central file server stored data files, and each client machine ran its own copy of the DBMS software. Every client would download the entire database file, manipulate it locally, and write it back.</p>
+
+  <div class="callout warning">
+    <div class="callout-title">⚠️ Why File-Sharing Failed at Scale</div>
+    Imagine 100 students all opening the university database file simultaneously. Each of their machines downloads a full copy. When Alice updates her marks, her machine locks the file — all 99 other users are frozen and waiting. When Brian finishes his update, he writes his version back — potentially overwriting Alice's change. This is not a database system. This is chaos.
+  </div>
+
+  <p>The client-server model solved this by centralising the database engine on a <strong>server</strong>. Clients no longer get raw data — they send <strong>queries</strong> and receive only the results they need. The DBMS engine runs exclusively on the server, handling all locking, integrity, and security centrally.</p>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>5.2 One-Tier Architecture (Centralised)</h2>
+  <p>In a one-tier (or single-tier) architecture, everything runs on a single machine: the user interface, the application logic, and the database engine.</p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="max-width:380px;width:100%">
+      <rect x="80" y="20" width="240" height="160" rx="12" fill="#1a1a2e" stroke="#e94560" stroke-width="2"/>
+      <text x="200" y="46" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">SINGLE MACHINE</text>
+      <rect x="110" y="58" width="180" height="34" rx="4" fill="#e94560"/>
+      <text x="200" y="80" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">User Interface</text>
+      <rect x="110" y="100" width="180" height="34" rx="4" fill="#0f3460"/>
+      <text x="200" y="122" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">Application Logic</text>
+      <rect x="110" y="142" width="180" height="28" rx="4" fill="#1a7a4a"/>
+      <text x="200" y="161" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">Database Engine + Data</text>
+    </svg>
+    <p class="diagram-caption">Figure 5.1 — One-Tier: Everything on One Machine</p>
+  </div>
+
+  <div class="callout example">
+    <div class="callout-title">📋 Real Examples</div>
+    MS Access on a standalone PC, SQLite in a mobile app, embedded DBMS in a point-of-sale terminal, or a desktop accounting application with a built-in database.
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-card pros">
+      <h4>✅ Advantages</h4>
+      <ul>
+        <li>Simple to set up and deploy</li>
+        <li>No network required</li>
+        <li>Very fast (no network latency)</li>
+        <li>Suitable for personal or small-scale use</li>
+        <li>Low cost — no server hardware needed</li>
+      </ul>
+    </div>
+    <div class="compare-card cons">
+      <h4>❌ Disadvantages</h4>
+      <ul>
+        <li>No multi-user support</li>
+        <li>Data not easily shared across machines</li>
+        <li>Poor security — all data on user's machine</li>
+        <li>No centralised backup management</li>
+        <li>Application updates must be deployed to every machine</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>5.3 Two-Tier Architecture (Classic Client-Server)</h2>
+  <p>The two-tier model splits the system into a <strong>client</strong> (Tier 1) and a <strong>database server</strong> (Tier 2). The client contains the user interface AND the application/business logic. The server contains only the DBMS engine and data.</p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;width:100%">
+      <defs>
+        <marker id="a2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#e94560"/></marker>
+        <marker id="a2b" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto"><polygon points="8 0,0 3,8 6" fill="#f5a623"/></marker>
+      </defs>
+      <!-- Clients -->
+      <rect x="10" y="30" width="150" height="70" rx="8" fill="#1a1a2e" stroke="#e94560" stroke-width="1.5"/>
+      <text x="85" y="55" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">CLIENT 1</text>
+      <rect x="20" y="64" width="130" height="22" rx="3" fill="#e94560"/><text x="85" y="79" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">UI + App Logic</text>
+
+      <rect x="10" y="120" width="150" height="70" rx="8" fill="#1a1a2e" stroke="#e94560" stroke-width="1.5"/>
+      <text x="85" y="145" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">CLIENT 2</text>
+      <rect x="20" y="154" width="130" height="22" rx="3" fill="#e94560"/><text x="85" y="169" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">UI + App Logic</text>
+
+      <!-- Network arrows -->
+      <line x1="160" y1="70" x2="230" y2="100" stroke="#e94560" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a2)"/>
+      <line x1="230" y1="108" x2="160" y2="85" stroke="#f5a623" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a2b)"/>
+      <line x1="160" y1="155" x2="230" y2="120" stroke="#e94560" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a2)"/>
+      <line x1="230" y1="130" x2="160" y2="165" stroke="#f5a623" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a2b)"/>
+
+      <!-- Network label -->
+      <text x="225" y="97" text-anchor="middle" fill="#e94560" font-family="JetBrains Mono,monospace" font-size="9">SQL</text>
+      <text x="225" y="134" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="9">Results</text>
+
+      <!-- Server -->
+      <rect x="250" y="40" width="200" height="140" rx="10" fill="#0f3460" stroke="#64ffda" stroke-width="2"/>
+      <text x="350" y="66" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600">DATABASE SERVER</text>
+      <rect x="270" y="78" width="160" height="32" rx="4" fill="#1a1a2e"/>
+      <text x="350" y="99" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10">DBMS Engine</text>
+      <rect x="270" y="120" width="160" height="32" rx="4" fill="#1a7a4a"/>
+      <text x="350" y="141" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="10">Database Storage</text>
+    </svg>
+    <p class="diagram-caption">Figure 5.2 — Two-Tier Client-Server Architecture</p>
+  </div>
+
+  <h3>5.3.1 How Communication Works</h3>
+  <p>The client communicates with the database server using a <strong>database driver/connector</strong> and a <strong>network protocol</strong>:</p>
+  <ul>
+    <li><strong>ODBC</strong> (Open Database Connectivity) — standard API for connecting to any DBMS</li>
+    <li><strong>JDBC</strong> (Java Database Connectivity) — Java-specific database API</li>
+    <li><strong>MySQL Protocol</strong> — native TCP/IP protocol on port 3306</li>
+    <li><strong>PostgreSQL Protocol</strong> — native protocol on port 5432</li>
+  </ul>
+
+  <div class="callout example">
+    <div class="callout-title">📋 Real Examples of Two-Tier Systems</div>
+    A university's desktop registration application (VB.NET or Java Swing) directly connecting to a MySQL server. A desktop accounting system (QuickBooks) connecting to SQL Server. An IT admin tool querying a database directly.
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-card pros">
+      <h4>✅ Advantages</h4>
+      <ul>
+        <li>Better than one-tier — multi-user support</li>
+        <li>Centralised data with security control</li>
+        <li>Simple architecture — easy to understand and debug</li>
+        <li>Low latency for local network setups</li>
+        <li>Database logic shared — no duplication</li>
+      </ul>
+    </div>
+    <div class="compare-card cons">
+      <h4>❌ Disadvantages</h4>
+      <ul>
+        <li>Business logic duplicated across all client machines</li>
+        <li>Updating logic requires deploying to every client</li>
+        <li>Direct DB connection exposed to clients = security risk</li>
+        <li>Doesn't scale well beyond ~100 concurrent users</li>
+        <li>Fat clients — high CPU/RAM requirements on client side</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>5.4 Three-Tier Architecture (The Industry Standard)</h2>
+  <p>Three-tier architecture is the dominant model for enterprise and web applications. It introduces a dedicated <strong>middle tier</strong> (application server) that separates the user interface from the business logic and the database.</p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" style="max-width:680px;width:100%">
+      <defs>
+        <marker id="a3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#e94560"/></marker>
+      </defs>
+
+      <!-- TIER 1: Presentation -->
+      <rect x="10" y="10" width="175" height="280" rx="10" fill="#1a1a2e" stroke="#e94560" stroke-width="2"/>
+      <text x="97" y="35" text-anchor="middle" fill="#e94560" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">TIER 1</text>
+      <text x="97" y="52" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="13" font-weight="700">Presentation</text>
+
+      <rect x="24" y="65" width="147" height="36" rx="4" fill="#e94560" opacity=".85"/>
+      <text x="97" y="88" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">🌐 Web Browser</text>
+
+      <rect x="24" y="110" width="147" height="36" rx="4" fill="#e94560" opacity=".65"/>
+      <text x="97" y="133" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">📱 Mobile App</text>
+
+      <rect x="24" y="155" width="147" height="36" rx="4" fill="#e94560" opacity=".45"/>
+      <text x="97" y="178" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">🖥️ Desktop App</text>
+
+      <text x="97" y="240" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="9">HTML/CSS/JS</text>
+      <text x="97" y="258" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="9">React, Flutter</text>
+      <text x="97" y="276" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="9">No business logic</text>
+
+      <!-- Arrow 1→2 -->
+      <line x1="185" y1="150" x2="248" y2="150" stroke="#e94560" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a3)"/>
+      <text x="216" y="143" text-anchor="middle" fill="rgba(255,255,255,.7)" font-family="JetBrains Mono,monospace" font-size="9">HTTP</text>
+      <text x="216" y="165" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="8">REST/JSON</text>
+
+      <!-- TIER 2: Application -->
+      <rect x="252" y="10" width="195" height="280" rx="10" fill="#0f3460" stroke="#64ffda" stroke-width="2"/>
+      <text x="349" y="35" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">TIER 2</text>
+      <text x="349" y="52" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="13" font-weight="700">Application</text>
+
+      <rect x="266" y="65" width="167" height="36" rx="4" fill="#64ffda" opacity=".25"/>
+      <text x="349" y="88" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">Business Logic</text>
+
+      <rect x="266" y="110" width="167" height="36" rx="4" fill="#64ffda" opacity=".18"/>
+      <text x="349" y="133" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">Validation Rules</text>
+
+      <rect x="266" y="155" width="167" height="36" rx="4" fill="#64ffda" opacity=".12"/>
+      <text x="349" y="178" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">Authentication / JWT</text>
+
+      <rect x="266" y="200" width="167" height="36" rx="4" fill="#64ffda" opacity=".08"/>
+      <text x="349" y="223" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">Connection Pooling</text>
+
+      <text x="349" y="272" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="8">Node.js / Django / Spring</text>
+      <text x="349" y="287" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="8">Laravel / ASP.NET / FastAPI</text>
+
+      <!-- Arrow 2→3 -->
+      <line x1="447" y1="150" x2="510" y2="150" stroke="#f5a623" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a3)"/>
+      <text x="478" y="143" text-anchor="middle" fill="rgba(255,255,255,.7)" font-family="JetBrains Mono,monospace" font-size="9">SQL</text>
+      <text x="478" y="165" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="8">TCP/IP</text>
+
+      <!-- TIER 3: Data -->
+      <rect x="514" y="10" width="175" height="280" rx="10" fill="#1a7a4a" stroke="#addb67" stroke-width="2"/>
+      <text x="601" y="35" text-anchor="middle" fill="#addb67" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">TIER 3</text>
+      <text x="601" y="52" text-anchor="middle" fill="white" font-family="Playfair Display,serif" font-size="13" font-weight="700">Data</text>
+
+      <rect x="528" y="65" width="147" height="36" rx="4" fill="#addb67" opacity=".3"/>
+      <text x="601" y="88" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">DBMS Engine</text>
+
+      <rect x="528" y="110" width="147" height="36" rx="4" fill="#addb67" opacity=".2"/>
+      <text x="601" y="133" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">Query Optimiser</text>
+
+      <rect x="528" y="155" width="147" height="36" rx="4" fill="#addb67" opacity=".15"/>
+      <text x="601" y="178" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">Tables &amp; Indexes</text>
+
+      <rect x="528" y="200" width="147" height="36" rx="4" fill="#addb67" opacity=".1"/>
+      <text x="601" y="223" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9">Transaction Log</text>
+
+      <text x="601" y="270" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="8">MySQL / PostgreSQL</text>
+      <text x="601" y="285" text-anchor="middle" fill="rgba(255,255,255,.5)" font-family="JetBrains Mono,monospace" font-size="8">Oracle / SQL Server</text>
+    </svg>
+    <p class="diagram-caption">Figure 5.3 — Three-Tier Architecture: The Industry Standard</p>
+  </div>
+
+  <h3>5.4.1 Breaking Down Each Tier</h3>
+
+  <h4>Tier 1: Presentation Layer</h4>
+  <p>This is what the user sees and interacts with. It handles only the display and basic input validation. It <strong>never</strong> connects directly to the database and <strong>never</strong> contains business rules.</p>
+  <ul>
+    <li>Web browsers rendering HTML/CSS/JavaScript (React, Vue, Angular)</li>
+    <li>Mobile apps (Flutter, React Native, Swift, Kotlin)</li>
+    <li>Desktop GUIs (Electron, JavaFX, WPF)</li>
+    <li>Communicates with Tier 2 via HTTP/HTTPS, REST APIs, or GraphQL</li>
+  </ul>
+
+  <h4>Tier 2: Application/Logic Layer</h4>
+  <p>The brain of the system. It receives requests from clients, applies <strong>business rules</strong>, calls the database when needed, and returns formatted responses. This is where most of the programming work happens.</p>
+  <ul>
+    <li><strong>Technologies:</strong> Node.js, Python (Django/Flask/FastAPI), Java (Spring Boot), PHP (Laravel), C# (ASP.NET Core), Ruby on Rails</li>
+    <li><strong>Responsibilities:</strong> Authentication, authorisation, validation, session management, business calculations, API routing</li>
+    <li><strong>Connection Pooling:</strong> Maintains a pool of reusable DB connections — avoids the overhead of opening a new connection for every request</li>
+    <li><strong>ORM (Object-Relational Mapping):</strong> Tools like Hibernate, Eloquent, SQLAlchemy that translate between objects and SQL tables</li>
+  </ul>
+
+  <h4>Tier 3: Data Layer</h4>
+  <p>The database server. It receives SQL queries from Tier 2, executes them, and returns result sets. Users never interact with this tier directly.</p>
+  <ul>
+    <li><strong>RDBMS:</strong> MySQL, PostgreSQL, Oracle, SQL Server, MariaDB</li>
+    <li><strong>NoSQL:</strong> MongoDB (documents), Redis (key-value cache), Cassandra (column-family)</li>
+    <li>Can be replicated (primary + read replicas) for high availability</li>
+    <li>Can be sharded (horizontal partitioning) for massive scale</li>
+  </ul>
+
+  <div class="callout insight">
+    <div class="callout-title">💡 Why Three Tiers? The Key Insight</div>
+    In two-tier systems, to change a business rule (e.g., "maximum courses per student changes from 8 to 10"), you must update and redeploy software on <em>every</em> client machine. In three-tier, you update the application server once — all clients immediately see the new behaviour without any change on their end. This is the fundamental advantage of separating concerns into tiers.
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-card pros">
+      <h4>✅ Three-Tier Advantages</h4>
+      <ul>
+        <li>Separation of concerns — UI, logic, data are independent</li>
+        <li>Centralised business logic — one place to update</li>
+        <li>Database never exposed directly to end users</li>
+        <li>Scales each tier independently (more app servers, read replicas)</li>
+        <li>Thin clients — runs in any browser, no installation needed</li>
+        <li>Technology flexibility — swap any tier without affecting others</li>
+      </ul>
+    </div>
+    <div class="compare-card cons">
+      <h4>❌ Three-Tier Disadvantages</h4>
+      <ul>
+        <li>More complex to design, develop, and debug</li>
+        <li>Network latency at each tier boundary</li>
+        <li>Higher infrastructure cost (3 server layers)</li>
+        <li>More moving parts = more potential failure points</li>
+        <li>Requires skilled developers for each layer</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>5.5 Comparison: One-Tier vs Two-Tier vs Three-Tier</h2>
+
+  <div class="table-wrap"><table>
+    <thead>
+      <tr><th>Feature</th><th>One-Tier</th><th>Two-Tier</th><th>Three-Tier</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Users Supported</strong></td><td>1</td><td>~10–100</td><td>Millions (horizontally scalable)</td></tr>
+      <tr><td><strong>Client Complexity</strong></td><td>Fat (all-in-one)</td><td>Fat (UI + logic)</td><td>Thin (UI only)</td></tr>
+      <tr><td><strong>Business Logic Location</strong></td><td>Client</td><td>Client</td><td>Application Server (Tier 2)</td></tr>
+      <tr><td><strong>DB Exposure to Users</strong></td><td>Full (local)</td><td>Direct connection</td><td>Never — hidden behind API</td></tr>
+      <tr><td><strong>Update Deployment</strong></td><td>Each machine</td><td>Each client machine</td><td>Server only — instant for all</td></tr>
+      <tr><td><strong>Security</strong></td><td>Very low</td><td>Moderate</td><td>High</td></tr>
+      <tr><td><strong>Scalability</strong></td><td>None</td><td>Limited</td><td>Excellent (cloud-native)</td></tr>
+      <tr><td><strong>Cost</strong></td><td>Very low</td><td>Low–Medium</td><td>Medium–High</td></tr>
+      <tr><td><strong>Best For</strong></td><td>Personal use, embedded</td><td>Small offices, LAN apps</td><td>Web apps, enterprise, SaaS</td></tr>
+      <tr><td><strong>Example</strong></td><td>SQLite mobile app</td><td>Library desktop app</td><td>Online banking, Google, Facebook</td></tr>
+    </tbody>
+  </table></div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>5.6 N-Tier and Microservices Architecture</h2>
+  <p>Modern large-scale systems extend beyond three tiers into <strong>N-tier</strong> and <strong>microservices</strong> architectures.</p>
+
+  <h3>5.6.1 N-Tier Architecture</h3>
+  <p>N-tier adds additional dedicated layers such as:</p>
+  <ul>
+    <li><strong>Cache Layer</strong> (Redis, Memcached) — sits between app server and DB, caches frequent queries</li>
+    <li><strong>API Gateway</strong> — single entry point that routes requests to different microservices</li>
+    <li><strong>Message Queue</strong> (RabbitMQ, Kafka) — asynchronous communication between services</li>
+    <li><strong>CDN Layer</strong> — Content Delivery Network for static assets</li>
+  </ul>
+
+  <h3>5.6.2 Microservices and Databases</h3>
+  <div class="callout definition">
+    <div class="callout-title">📖 Microservices Pattern</div>
+    Instead of one large application server (monolith), the system is broken into many small, independent services — each responsible for one domain. Critically, each microservice often has its <strong>own dedicated database</strong>. The Students Service owns the students database; the Fees Service owns the fees database. They never share a database directly.
+  </div>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg" style="max-width:660px;width:100%">
+      <!-- API Gateway -->
+      <rect x="240" y="10" width="200" height="44" rx="8" fill="#e94560"/>
+      <text x="340" y="37" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="12" font-weight="600">API Gateway</text>
+
+      <!-- Lines down -->
+      <line x1="200" y1="54" x2="120" y2="100" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+      <line x1="260" y1="54" x2="260" y2="100" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+      <line x1="340" y1="54" x2="340" y2="100" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+      <line x1="420" y1="54" x2="420" y2="100" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+      <line x1="480" y1="54" x2="560" y2="100" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+
+      <!-- Service boxes -->
+      <rect x="50" y="100" width="130" height="50" rx="6" fill="#0f3460" stroke="#89ddff" stroke-width="1"/>
+      <text x="115" y="121" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">Students</text>
+      <text x="115" y="138" text-anchor="middle" fill="#89ddff" font-family="JetBrains Mono,monospace" font-size="8">Service</text>
+
+      <rect x="195" y="100" width="130" height="50" rx="6" fill="#0f3460" stroke="#64ffda" stroke-width="1"/>
+      <text x="260" y="121" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">Courses</text>
+      <text x="260" y="138" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="8">Service</text>
+
+      <rect x="275" y="100" width="130" height="50" rx="6" fill="#0f3460" stroke="#addb67" stroke-width="1"/>
+      <text x="340" y="121" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">Enrollment</text>
+      <text x="340" y="138" text-anchor="middle" fill="#addb67" font-family="JetBrains Mono,monospace" font-size="8">Service</text>
+
+      <rect x="355" y="100" width="130" height="50" rx="6" fill="#0f3460" stroke="#f5a623" stroke-width="1"/>
+      <text x="420" y="121" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">Fees</text>
+      <text x="420" y="138" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="8">Service</text>
+
+      <rect x="495" y="100" width="130" height="50" rx="6" fill="#0f3460" stroke="#c792ea" stroke-width="1"/>
+      <text x="560" y="121" text-anchor="middle" fill="white" font-family="JetBrains Mono,monospace" font-size="9" font-weight="600">Auth</text>
+      <text x="560" y="138" text-anchor="middle" fill="#c792ea" font-family="JetBrains Mono,monospace" font-size="8">Service</text>
+
+      <!-- DB lines -->
+      <line x1="115" y1="150" x2="115" y2="185" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
+      <line x1="260" y1="150" x2="260" y2="185" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
+      <line x1="340" y1="150" x2="340" y2="185" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
+      <line x1="420" y1="150" x2="420" y2="185" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
+      <line x1="560" y1="150" x2="560" y2="185" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
+
+      <!-- Own DBs -->
+      <rect x="55" y="185" width="120" height="38" rx="4" fill="#1a1a2e" stroke="#89ddff" stroke-width="1"/>
+      <text x="115" y="209" text-anchor="middle" fill="#89ddff" font-family="JetBrains Mono,monospace" font-size="9">PostgreSQL</text>
+
+      <rect x="200" y="185" width="120" height="38" rx="4" fill="#1a1a2e" stroke="#64ffda" stroke-width="1"/>
+      <text x="260" y="209" text-anchor="middle" fill="#64ffda" font-family="JetBrains Mono,monospace" font-size="9">MongoDB</text>
+
+      <rect x="280" y="185" width="120" height="38" rx="4" fill="#1a1a2e" stroke="#addb67" stroke-width="1"/>
+      <text x="340" y="209" text-anchor="middle" fill="#addb67" font-family="JetBrains Mono,monospace" font-size="9">MySQL</text>
+
+      <rect x="360" y="185" width="120" height="38" rx="4" fill="#1a1a2e" stroke="#f5a623" stroke-width="1"/>
+      <text x="420" y="209" text-anchor="middle" fill="#f5a623" font-family="JetBrains Mono,monospace" font-size="9">PostgreSQL</text>
+
+      <rect x="500" y="185" width="120" height="38" rx="4" fill="#1a1a2e" stroke="#c792ea" stroke-width="1"/>
+      <text x="560" y="209" text-anchor="middle" fill="#c792ea" font-family="JetBrains Mono,monospace" font-size="9">Redis</text>
+
+      <text x="340" y="250" text-anchor="middle" fill="rgba(255,255,255,.35)" font-family="JetBrains Mono,monospace" font-size="9">Each service owns its own database — no shared database</text>
+    </svg>
+    <p class="diagram-caption">Figure 5.4 — Microservices with Database-per-Service Pattern</p>
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>5.7 Cloud Database Architecture</h2>
+  <p>Cloud computing has fundamentally changed how databases are deployed and managed. Instead of managing your own server hardware, you use managed database services from cloud providers.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Cloud Service Type</th><th>What You Manage</th><th>Provider Manages</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><strong>IaaS DB</strong> (VM)</td><td>OS, DBMS, schema, data</td><td>Hardware, virtualisation</td><td>AWS EC2 + MySQL</td></tr>
+      <tr><td><strong>PaaS DB</strong> (Managed)</td><td>Schema, data, queries</td><td>OS, DBMS engine, patching, backups</td><td>AWS RDS, Google Cloud SQL, Azure SQL</td></tr>
+      <tr><td><strong>DBaaS</strong> (Fully Managed)</td><td>Data and access</td><td>Everything technical</td><td>AWS Aurora, Supabase, PlanetScale, Neon</td></tr>
+      <tr><td><strong>Serverless DB</strong></td><td>Data only</td><td>Scaling, connections, compute</td><td>AWS Aurora Serverless, Turso</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout insight">
+    <div class="callout-title">💡 Modern Best Practice</div>
+    For a university system built today, the recommended architecture would be: <strong>React</strong> (browser) → <strong>HTTPS</strong> → <strong>AWS API Gateway</strong> → <strong>Node.js / Django on AWS ECS</strong> → <strong>Amazon RDS (PostgreSQL)</strong> with read replicas + <strong>Redis</strong> for caching. The database is never exposed to the internet — it lives in a private VPC subnet accessible only by the application servers.
+  </div>
+
+  <!-- ══════════════════════════════════ -->
+  <h2>📝 Questions and Answers</h2>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 1</div>
+      <span class="difficulty diff-easy">Easy</span>
+      <div class="question-text">A small church with 3 staff uses a database to track members and tithes. They all work in the same office on the same PC. Which tier architecture is most appropriate and why?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>One-Tier architecture</strong> is most appropriate here.</p>
+      <ul>
+        <li>Only 3 users, all on the same machine — no network needed</li>
+        <li>Simple use case with no multi-user concurrency requirements</li>
+        <li>A tool like <strong>Microsoft Access</strong> or an app built on <strong>SQLite</strong> would be perfect</li>
+        <li>Low cost — no server hardware, no networking setup</li>
+        <li>Easy to back up (just copy the database file)</li>
+      </ul>
+      <p>This would be <strong>over-engineered</strong> as a three-tier web application. Architecture should match scale and complexity.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 2</div>
+      <span class="difficulty diff-medium">Medium</span>
+      <div class="question-text">A bank's mobile app allows millions of customers to check balances, transfer money, and pay bills. The database contains highly sensitive financial data. Which architecture should they use and why?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Three-tier (or N-tier/microservices) architecture</strong> is the only appropriate choice:</p>
+      <ul>
+        <li><strong>Tier 1 — Mobile App (Flutter/React Native):</strong> Shows balances and input forms. Zero business logic, no DB credentials.</li>
+        <li><strong>Tier 2 — Application Server (Spring Boot / Node.js):</strong> Handles authentication (JWT/OAuth), business rules (transfer limits, fraud detection), input validation. Runs in a secure private cloud network.</li>
+        <li><strong>Tier 3 — Database (Oracle / PostgreSQL):</strong> Isolated in a private subnet, accessible only from Tier 2. Full audit logging, encryption at rest.</li>
+      </ul>
+      <p><strong>Why not two-tier?</strong> In two-tier, the mobile app would hold database credentials. Any reverse-engineered APK would expose those credentials. A single compromised phone could directly query millions of customer records. This is catastrophically insecure for a bank.</p>
+      <p><strong>Additional patterns:</strong> Read replicas for balance queries (high traffic), Redis cache for session data, Kafka for async transaction processing, separate fraud detection microservice.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 3</div>
+      <span class="difficulty diff-medium">Medium</span>
+      <div class="question-text">Explain the role of connection pooling in a three-tier architecture. What problem does it solve?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>The Problem:</strong> Opening a database connection is expensive — it involves TCP handshake, authentication, session setup, and memory allocation on both the client and server sides. This can take 50–200 milliseconds. If a web application receives 1,000 requests per second, creating a new connection for each request would create 1,000 connections/second — overwhelming the database and slowing every request.</p>
+      <p><strong>Connection Pooling Solution:</strong> The application server maintains a <strong>pool of pre-opened database connections</strong> (typically 10–100). When a request arrives:</p>
+      <ol>
+        <li>The request borrows an existing open connection from the pool</li>
+        <li>Uses it to run the query (milliseconds)</li>
+        <li>Returns the connection to the pool — ready for the next request</li>
+      </ol>
+      <p><strong>Benefits:</strong></p>
+      <ul>
+        <li>Eliminates connection overhead per request — latency drops dramatically</li>
+        <li>Limits total connections to the database — protects it from being overwhelmed</li>
+        <li>Handles connection failures by creating replacement connections</li>
+      </ul>
+      <p><strong>Tools:</strong> HikariCP (Java), PgBouncer (PostgreSQL), ProxySQL (MySQL), connection pool built into most ORMs.</p>
+    </div>
+  </div>
+
+  <div class="qa-item">
+    <div class="question-box">
+      <div class="question-number">Question 4</div>
+      <span class="difficulty diff-hard">Hard</span>
+      <div class="question-text">A university's student portal currently uses two-tier architecture — a desktop app directly connecting to MySQL. They want to migrate to a web-based three-tier system. What are the key steps and considerations for this migration?</div>
+    </div>
+    <div class="answer-box">
+      <div class="answer-label">✓ Answer</div>
+      <p><strong>Migration Plan:</strong></p>
+      <ol>
+        <li><strong>Audit existing business logic:</strong> Document all business rules currently embedded in the desktop client (validation, calculations, permissions). These must be moved to Tier 2.</li>
+        <li><strong>Design the API layer (Tier 2):</strong> Build a RESTful API (e.g., with Node.js/Express or Django REST Framework) that exposes endpoints like <code>POST /api/students</code>, <code>GET /api/enrollment/{studentId}</code>. Each endpoint implements one business operation.</li>
+        <li><strong>Harden the database (Tier 3):</strong> Remove direct user access credentials from client apps. Create a dedicated DB user for the app server only. Move DB to a private network — not accessible from the internet.</li>
+        <li><strong>Build the web frontend (Tier 1):</strong> React or Vue.js application that only talks to the API — never directly to the database.</li>
+        <li><strong>Implement authentication:</strong> Replace direct DB login with JWT tokens issued by the API after verifying credentials.</li>
+        <li><strong>Run in parallel:</strong> Keep the old two-tier system running while the new one is validated. Switch users over gradually.</li>
+      </ol>
+      <p><strong>Key Risks:</strong> Business logic missed during audit; performance issues if API creates N+1 query problems; session management complexity; training users on the new web interface.</p>
+    </div>
+  </div>
+
+  <div class="summary-box">
+    <h3>📚 Chapter 5 Summary</h3>
+    <ul>
+      <li><strong>One-Tier:</strong> All components on one machine. Best for personal or single-user embedded systems.</li>
+      <li><strong>Two-Tier:</strong> Client (UI + logic) connects directly to a database server. Good for small offices on a LAN, but business logic is duplicated across clients and the DB is directly exposed.</li>
+      <li><strong>Three-Tier:</strong> Presentation → Application Server → Database. The industry standard. Centralised logic, thin clients, high security, independent scalability.</li>
+      <li>The <strong>Application Server (Tier 2)</strong> handles business rules, authentication, connection pooling, and protects the database from direct exposure.</li>
+      <li><strong>Microservices</strong> extend three-tier further — each domain has its own service and its own database, enabling independent deployment and scaling.</li>
+      <li><strong>Cloud databases</strong> (RDS, Aurora, Supabase) offer managed Tier 3 solutions — no server maintenance required.</li>
+      <li>Architecture choice must match scale, security needs, budget, and team expertise. Over-engineering is as harmful as under-engineering.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <a href="../index.html" class="home-btn">🏠 Home</a>
+  <a href="../04_Functions_of_DBMS/index.html">← Chapter 4</a>
+  <a href="../06_Relational_Database/index.html">Chapter 6 →</a>
+</div>
+<footer><strong>Ayen Geoffrey Alexander</strong> · Chapter 5: Client-Server Architecture<br>ayengeoffreyalexander5@gmail.com · +256767765070 · © 2026 All Rights Reserved</footer>
+</div>
+</body>
+</html>
